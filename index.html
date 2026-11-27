@@ -3,30 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101114">
-<title>WBA 野鳥盃｜個人賽報名</title>
+<meta name="theme-color" content="#090708">
+<title>WBA 野鳥盃｜個人賽線上報名</title>
 <style>
-:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--line:#30333b;--gold:#c9a85b;--muted:#a8abb3}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(rgba(8,8,12,.72),rgba(8,8,12,.88)),url("2887A5D7-FFE9-4B15-962E-F170C55F7D13.png") center top/cover fixed no-repeat,var(--bg);color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;line-height:1.6}
-header{padding:34px 20px 24px;text-align:center;background:linear-gradient(145deg,#242329,#111216);border-bottom:1px solid var(--line)}
-.mark{display:inline-flex;width:66px;height:66px;border:1px solid var(--gold);border-radius:50%;align-items:center;justify-content:center;color:var(--gold);font-weight:900;font-size:25px;letter-spacing:1px}
-h1{margin:12px 0 0;font-size:30px;letter-spacing:3px}header p{margin:5px 0 0;color:var(--muted)}
-main{max-width:760px;margin:auto;padding:22px 16px 48px}.notice{border:1px solid #5b4b2a;background:#211d15;border-radius:14px;padding:15px;margin-bottom:22px}.notice strong{color:#e3c77f}
-h2{font-size:20px;margin:24px 0 12px}.empty{padding:28px 18px;text-align:center;border:1px dashed #555;border-radius:14px;color:var(--muted);background:var(--panel)}
-.event{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}.event h3{margin:0 0 8px;font-size:19px}.meta{color:var(--muted);font-size:14px}.pill{display:inline-block;border:1px solid var(--gold);color:#e5ca85;border-radius:30px;padding:2px 10px;font-size:12px;margin-bottom:8px}
-button{background:var(--gold);color:#171717;border:0;border-radius:10px;padding:12px 18px;font-weight:750;font-size:16px;cursor:pointer;width:100%;margin-top:12px}button:disabled{opacity:.45;cursor:not-allowed}
-footer{text-align:center;color:#777;font-size:13px;padding:24px;border-top:1px solid var(--line)}
-.small{font-size:13px;color:var(--muted)}
+:root{color-scheme:dark;--bg:#090708;--panel:#171112;--line:#4a2929;--red:#a51e2b;--gold:#c8ad78;--muted:#b9afb0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#090708;color:#f5eeee;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;line-height:1.65}
+.topbar{height:58px;display:flex;align-items:center;padding:0 18px;background:#050505;border-bottom:1px solid #302020}
+.brand{font-family:Georgia,"Noto Serif TC",serif;font-size:23px;letter-spacing:1px;color:#f3e9dd}
+.brand small{font-family:inherit;font-size:13px;color:var(--gold);margin-left:8px}
+.hero{width:100%;max-height:690px;overflow:hidden;background:#12090b;border-bottom:1px solid #5b2028}
+.hero img{display:block;width:100%;height:auto;max-height:690px;object-fit:cover;object-position:center}
+main{max-width:760px;margin:0 auto;padding:0 16px 48px}
+.intro{padding:22px 10px 24px;background:radial-gradient(ellipse at 85% 100%,#4a080d 0,transparent 58%),linear-gradient(135deg,#170d0d,#090708)}
+.eyebrow{font-size:12px;letter-spacing:4px;color:var(--gold);margin-bottom:8px}
+h1{font-family:"Noto Serif TC",Georgia,serif;font-size:29px;line-height:1.35;margin:0 0 8px;letter-spacing:1px}
+.subtitle{color:var(--muted);margin:0;font-size:15px}
+.rules{margin:18px 0 22px;padding:13px 15px;border:1px solid #63402e;border-left:4px solid var(--red);border-radius:5px;background:rgba(25,15,14,.92);font-size:14px;color:#e7d9cb}
+.rules strong{color:var(--gold)}
+.section-title{font-family:"Noto Serif TC",Georgia,serif;font-size:21px;margin:24px 0 12px}
+.event{position:relative;background:linear-gradient(145deg,#1b1414,#100c0d);border:1px solid #553336;border-left:4px solid var(--red);border-radius:7px;padding:17px 16px;margin:12px 0 16px;box-shadow:0 12px 28px #0007}
+.event-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+.event h2{font-family:"Noto Serif TC",Georgia,serif;font-size:21px;font-weight:600;margin:0;color:#f5eade}
+.status{white-space:nowrap;background:#8e1d27;color:white;border-radius:3px;padding:2px 9px;font-size:12px}
+.details{display:grid;grid-template-columns:58px 1fr;gap:4px 10px;font-size:14px}
+.label{color:#b7a6a0}.value{color:#f1e9e4}
+.event-action{display:block;text-align:center;text-decoration:none;background:linear-gradient(90deg,#8d1c27,#b52a34);color:#fff;border-radius:5px;padding:12px;margin-top:16px;font-weight:700;letter-spacing:1px}
+.empty{padding:25px 18px;text-align:center;border:1px dashed #67494a;border-radius:7px;color:var(--muted);background:#171112}
+.note{padding:16px;background:#151011;border:1px solid #3c292a;border-radius:7px;color:#c9bdb9;font-size:14px}
+.note p{margin:5px 0}
+footer{text-align:center;color:#8c7e7e;font-size:12px;padding:24px 12px;border-top:1px solid #332326}
+@media(min-width:700px){.hero img{max-height:650px;object-fit:contain}.intro{padding:28px 20px}.event{padding:22px}.details{font-size:15px}}
 </style>
 </head>
 <body>
-<header><div class="mark">WBA</div><h1>野鳥盃</h1><p>野鳥陀螺協會｜個人賽報名專區</p></header>
+<header class="topbar"><div class="brand">WBA 野鳥盃 <small>個人賽</small></div></header>
+<section class="hero" aria-label="WBA 野鳥盃主視覺">
+<img src="2887A5D7-FFE9-4B15-962E-F170C55F7D13.png" alt="WBA 野鳥陀螺協會野鳥盃主視覺">
+</section>
 <main>
-<div class="notice"><strong>賽事共同規範</strong><br>所有賽事版本全開、禁止盜版、禁止改造固鎖。</div>
-<h2>最新賽事</h2>
-<div class="empty">目前尚無開放報名的賽事。<br><span class="small">主辦方發布賽事後，將會顯示於此處。</span></div>
-<h2>報名說明</h2>
-<div class="event"><p>1. 請先選擇主辦方已發布的賽事場次，再填寫個人報名資料。</p><p>2. 名額額滿或報名截止後，將停止接受報名。</p><p>3. 玩家個人資料僅供賽事主辦管理使用，不公開顯示。</p></div>
+<section class="intro">
+<div class="eyebrow">OFFICIAL ENTRY</div>
+<h1>個人賽線上報名</h1>
+<p class="subtitle">選擇場次，填寫資料即可完成報名。</p>
+</section>
+<div class="rules"><strong>賽事共同規範</strong><br>所有賽事版本全開、禁止盜版、禁止改造固鎖。</div>
+<h2 class="section-title">開放報名場次</h2>
+<div class="empty">目前尚無開放報名的賽事。<br>主辦方發布賽事後，場次資訊會顯示於此處。</div>
+<h2 class="section-title">報名須知</h2>
+<div class="note">
+<p>1. 請先選擇主辦方已發布的賽事場次，再填寫個人報名資料。</p>
+<p>2. 名額額滿或報名截止後，將停止接受報名。</p>
+<p>3. 玩家個人資料僅供賽事主辦管理使用，不會公開顯示。</p>
+</div>
 </main>
-<footer>WBA 野鳥盃｜個人賽報名系統</footer>
-</body></html>
+<footer>WBA 野鳥盃｜野鳥陀螺協會<br>OFFICIAL TOURNAMENT ENTRY</footer>
+</body>
+</html>
