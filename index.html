@@ -1,63 +1,45 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090708">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080708">
 <title>WBA 野鳥盃｜個人賽線上報名</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#090708;--panel:#171112;--line:#4a2929;--red:#a51e2b;--gold:#c8ad78;--muted:#b9afb0}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:#090708;color:#f5eeee;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;line-height:1.65}
-.topbar{height:58px;display:flex;align-items:center;padding:0 18px;background:#050505;border-bottom:1px solid #302020}
-.brand{font-family:Georgia,"Noto Serif TC",serif;font-size:23px;letter-spacing:1px;color:#f3e9dd}
-.brand small{font-family:inherit;font-size:13px;color:var(--gold);margin-left:8px}
-.hero{width:100%;max-height:690px;overflow:hidden;background:#12090b;border-bottom:1px solid #5b2028}
-.hero img{display:block;width:100%;height:auto;max-height:690px;object-fit:cover;object-position:center}
-main{max-width:760px;margin:0 auto;padding:0 16px 48px}
-.intro{padding:22px 10px 24px;background:radial-gradient(ellipse at 85% 100%,#4a080d 0,transparent 58%),linear-gradient(135deg,#170d0d,#090708)}
-.eyebrow{font-size:12px;letter-spacing:4px;color:var(--gold);margin-bottom:8px}
-h1{font-family:"Noto Serif TC",Georgia,serif;font-size:29px;line-height:1.35;margin:0 0 8px;letter-spacing:1px}
-.subtitle{color:var(--muted);margin:0;font-size:15px}
-.rules{margin:18px 0 22px;padding:13px 15px;border:1px solid #63402e;border-left:4px solid var(--red);border-radius:5px;background:rgba(25,15,14,.92);font-size:14px;color:#e7d9cb}
-.rules strong{color:var(--gold)}
-.section-title{font-family:"Noto Serif TC",Georgia,serif;font-size:21px;margin:24px 0 12px}
-.event{position:relative;background:linear-gradient(145deg,#1b1414,#100c0d);border:1px solid #553336;border-left:4px solid var(--red);border-radius:7px;padding:17px 16px;margin:12px 0 16px;box-shadow:0 12px 28px #0007}
-.event-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
-.event h2{font-family:"Noto Serif TC",Georgia,serif;font-size:21px;font-weight:600;margin:0;color:#f5eade}
-.status{white-space:nowrap;background:#8e1d27;color:white;border-radius:3px;padding:2px 9px;font-size:12px}
-.details{display:grid;grid-template-columns:58px 1fr;gap:4px 10px;font-size:14px}
-.label{color:#b7a6a0}.value{color:#f1e9e4}
-.event-action{display:block;text-align:center;text-decoration:none;background:linear-gradient(90deg,#8d1c27,#b52a34);color:#fff;border-radius:5px;padding:12px;margin-top:16px;font-weight:700;letter-spacing:1px}
-.empty{padding:25px 18px;text-align:center;border:1px dashed #67494a;border-radius:7px;color:var(--muted);background:#171112}
-.note{padding:16px;background:#151011;border:1px solid #3c292a;border-radius:7px;color:#c9bdb9;font-size:14px}
-.note p{margin:5px 0}
-footer{text-align:center;color:#8c7e7e;font-size:12px;padding:24px 12px;border-top:1px solid #332326}
-@media(min-width:700px){.hero img{max-height:650px;object-fit:contain}.intro{padding:28px 20px}.event{padding:22px}.details{font-size:15px}}
+:root{--bg:#080708;--panel:#171112;--line:#42282a;--red:#b51f2d;--gold:#d5b77b;--muted:#b7abad;--white:#f8f1ed}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.65}.top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 900px)/2));background:#050505;border-bottom:1px solid #302022;position:sticky;top:0;z-index:5}.brand{font:700 22px "Noto Serif TC",serif;letter-spacing:1px}.brand small{font:500 13px "Noto Sans TC";color:var(--gold);margin-left:8px}.admin-link{border:1px solid #624044;background:#140e0f;color:#e8d8d2;border-radius:30px;padding:7px 13px;font-size:12px}.hero{max-height:720px;overflow:hidden;background:#13090b;border-bottom:1px solid #5a2028}.hero img{display:block;width:100%;max-height:720px;object-fit:cover;object-position:center}main{max-width:760px;margin:auto;padding:0 16px 48px}.intro{padding:24px 8px;background:radial-gradient(ellipse at 85% 100%,#4a080d,transparent 58%),linear-gradient(135deg,#170d0d,#090708)}.eyebrow{font-size:11px;letter-spacing:4px;color:var(--gold)}h1{font:700 29px/1.4 "Noto Serif TC",serif;margin:5px 0}.sub{color:var(--muted);margin:0}.rules,.panel,.event{background:linear-gradient(145deg,#1b1414,#100c0d);border:1px solid #553336;border-left:4px solid var(--red);border-radius:8px;padding:16px;margin:16px 0}.rules{font-size:14px;color:#eaded4}.rules b{color:var(--gold)}h2{font:700 21px "Noto Serif TC",serif;margin:24px 0 12px}.event-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.event h3{font:700 21px "Noto Serif TC";margin:0 0 12px}.pill{font-size:12px;padding:2px 9px;border-radius:4px;background:#8d1c27;white-space:nowrap}.details{display:grid;grid-template-columns:56px 1fr;gap:4px 10px;font-size:14px}.label{color:#b7a6a0}.muted{color:var(--muted)}button,.btn{border:0;border-radius:6px;background:linear-gradient(90deg,#8d1c27,#bd2935);color:white;padding:12px 16px;font:700 15px inherit;cursor:pointer}.btn{display:block;text-align:center;text-decoration:none;margin-top:15px}.secondary{background:#282022;border:1px solid #604347}.empty{padding:25px 18px;text-align:center;border:1px dashed #67494a;border-radius:7px;color:var(--muted)}.note{font-size:14px;color:#c9bdb9;padding:15px;border:1px solid #3c292a;border-radius:7px}.note p{margin:5px 0}input,textarea,select{width:100%;padding:12px 13px;margin:5px 0 13px;border-radius:6px;border:1px solid #604347;background:#0d0a0b;color:white;font:inherit}label{font-size:13px;color:#d9caca}dialog{width:min(92vw,520px);max-height:88vh;overflow:auto;background:#151011;color:white;border:1px solid #704147;border-radius:12px;padding:22px}dialog::backdrop{background:#000b}.row{display:flex;gap:10px}.row>*{flex:1}footer{text-align:center;color:#8c7e7e;font-size:12px;padding:24px;border-top:1px solid #332326}.hidden{display:none!important}.notice{padding:10px;border-radius:6px;background:#261518;color:#f3c6c6;margin:8px 0}.ok{background:#12271c;color:#b7e3c4}@media(min-width:700px){.hero img{max-height:650px;object-fit:contain}.intro{padding:30px 18px}.event{padding:22px}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="brand">WBA 野鳥盃 <small>個人賽</small></div></header>
-<section class="hero" aria-label="WBA 野鳥盃主視覺">
-<img src="2887A5D7-FFE9-4B15-962E-F170C55F7D13.png" alt="WBA 野鳥陀螺協會野鳥盃主視覺">
-</section>
-<main>
-<section class="intro">
-<div class="eyebrow">OFFICIAL ENTRY</div>
-<h1>個人賽線上報名</h1>
-<p class="subtitle">選擇場次，填寫資料即可完成報名。</p>
-</section>
-<div class="rules"><strong>賽事共同規範</strong><br>所有賽事版本全開、禁止盜版、禁止改造固鎖。</div>
-<h2 class="section-title">開放報名場次</h2>
-<div class="empty">目前尚無開放報名的賽事。<br>主辦方發布賽事後，場次資訊會顯示於此處。</div>
-<h2 class="section-title">報名須知</h2>
-<div class="note">
-<p>1. 請先選擇主辦方已發布的賽事場次，再填寫個人報名資料。</p>
-<p>2. 名額額滿或報名截止後，將停止接受報名。</p>
-<p>3. 玩家個人資料僅供賽事主辦管理使用，不會公開顯示。</p>
-</div>
-</main>
+<header class="top"><div class="brand">WBA 野鳥盃 <small>個人賽</small></div><button class="admin-link" id="adminOpen">主辦方登入</button></header>
+<section class="hero"><img src="2887A5D7-FFE9-4B15-962E-F170C55F7D13.png" alt="WBA 野鳥盃主視覺"></section>
+<main><section class="intro"><div class="eyebrow">OFFICIAL ENTRY</div><h1>個人賽線上報名</h1><p class="sub">選擇場次，填寫資料即可完成報名。</p></section>
+<div class="rules"><b>賽事共同規範</b><br>所有賽事版本全開、禁止盜版、禁止改造固鎖。</div>
+<h2>開放報名場次</h2><div id="events"><div class="empty">賽事載入中…</div></div>
+<h2>報名須知</h2><div class="note"><p>1. 請選擇主辦方已發布的賽事場次。</p><p>2. 名額額滿或報名截止後，將停止接受報名。</p><p>3. 玩家個人資料僅供主辦方管理，不會公開顯示。</p></div>
+<section id="adminPanel" class="panel hidden"><div class="event-head"><h2>主辦方管理後台</h2><button class="secondary" id="logout">登出</button></div><p id="adminMsg" class="muted">已登入管理員</p>
+<h2>新增賽事</h2><form id="eventForm"><label>賽事名稱</label><input name="name" required placeholder="例如：WBA 野鳥盃 台北站"><div class="row"><div><label>日期</label><input name="event_date" type="date" required></div><div><label>時間</label><input name="start_time" type="time"></div></div><label>地點</label><input name="location" required placeholder="場地名稱"><label>詳細地址（選填）</label><input name="address"><div class="row"><div><label>報名費（NT$）</label><input name="fee" type="number" min="0" value="0"></div><div><label>名額（留空不限）</label><input name="limit_count" type="number" min="1"></div></div><label>備註</label><textarea name="notes" rows="2"></textarea><button type="submit">建立並發布賽事</button></form>
+<h2>賽事與報名名單</h2><div id="adminEvents" class="muted">載入中…</div></section></main>
 <footer>WBA 野鳥盃｜野鳥陀螺協會<br>OFFICIAL TOURNAMENT ENTRY</footer>
-</body>
-</html>
+<dialog id="signupDialog"><form id="signupForm"><h2 id="signupTitle">個人賽報名</h2><p class="muted" id="signupInfo"></p><input type="hidden" name="event_id"><label>玩家姓名</label><input name="player_name" required maxlength="60" placeholder="請輸入姓名"><label>聯絡電話</label><input name="phone" type="tel" placeholder="請輸入聯絡電話"><label>遊戲暱稱（選填）</label><input name="nickname" maxlength="60"><label>隊伍（選填）</label><input name="team" maxlength="60"><label>備註（選填）</label><textarea name="note" rows="2"></textarea><div class="row"><button type="submit">確認報名</button><button type="button" class="secondary" id="signupClose">取消</button></div><p id="signupMsg"></p></form></dialog>
+<dialog id="loginDialog"><form id="loginForm"><h2>主辦方登入</h2><label>管理員 Email</label><input name="email" type="email" required autocomplete="username"><label>密碼</label><input name="password" type="password" required autocomplete="current-password"><p id="loginMsg"></p><div class="row"><button type="submit">登入</button><button type="button" class="secondary" id="loginClose">取消</button></div></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://irtxyrtcehylfcirickf.supabase.co";
+const SUPABASE_KEY="sb_publishable_sspCG5RBDXNEcRawahIUxg_4dHZajbz";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=s=>document.querySelector(s); const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let currentEvents=[];
+function fmtDate(d){return d?new Date(d+"T00:00:00").toLocaleDateString("zh-TW",{year:"numeric",month:"2-digit",day:"2-digit",weekday:"short"}):"—"}
+function eventCard(e,admin=false){const full=e.status==="full"||(e.limit_count&&e.signup_count>=e.limit_count);const open=e.status==="open"&&!full;return `<article class="event"><div class="event-head"><h3>${esc(e.name)}</h3><span class="pill">${open?"報名中":full?"已額滿":"已截止"}</span></div><div class="details"><span class="label">日期</span><span>${fmtDate(e.event_date)} ${esc((e.start_time||"").slice(0,5))}</span><span class="label">地點</span><span>${esc(e.location)} ${e.address?"｜"+esc(e.address):""}</span><span class="label">報名費</span><span>NT$ ${Number(e.fee||0).toLocaleString()}</span><span class="label">名額</span><span>${e.signup_count||0} / ${e.limit_count||"不限"}</span></div>${e.notes?`<p class="muted">${esc(e.notes)}</p>`:""}${admin?`<div class="row"><button class="secondary" onclick="toggleEvent('${e.id}','${e.status}')">${e.status==="open"?"關閉報名":"重新開放"}</button><button class="secondary" onclick="viewSignups('${e.id}','${esc(e.name)}')">查看名單</button></div>`:(open?`<button class="btn" onclick="openSignup('${e.id}')">立即報名</button>`:"")}</article>`}
+async function loadEvents(){const {data,error}=await db.from("events").select("*").eq("published",true).order("event_date",{ascending:true});if(error){$("#events").innerHTML='<div class="empty">賽事暫時無法載入，請稍後再試。</div>';return}currentEvents=data||[];$("#events").innerHTML=currentEvents.length?currentEvents.map(e=>eventCard(e)).join(""):'<div class="empty">目前尚無開放報名的賽事。<br>主辦方發布賽事後，場次資訊會顯示於此處。</div>'}
+function openSignup(id){const e=currentEvents.find(x=>x.id===id);if(!e)return;$("#signupTitle").textContent=e.name;$("#signupInfo").textContent=fmtDate(e.event_date)+"｜"+e.location+"｜報名費 NT$ "+e.fee;$("#signupForm").elements.event_id.value=id;$("#signupMsg").textContent="";$("#signupDialog").showModal()}
+$("#signupClose").onclick=()=>$("#signupDialog").close();
+$("#signupForm").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);const payload={event_id:f.get("event_id"),player_name:f.get("player_name").trim(),phone:f.get("phone").trim()||null,nickname:f.get("nickname").trim()||null,team:f.get("team").trim()||null,note:f.get("note").trim()||null};const b=ev.submitter;b.disabled=true;b.textContent="送出中…";const {error}=await db.from("signups").insert(payload);b.disabled=false;b.textContent="確認報名";if(error){$("#signupMsg").textContent=error.message.includes("capacity")||error.message.includes("full")?"此場次名額已滿，請選擇其他場次。":"報名未成功，請確認資料或稍後再試。";return}$("#signupMsg").textContent="報名成功！";$("#signupMsg").className="notice ok";setTimeout(()=>{$("#signupDialog").close();ev.target.reset();loadEvents()},1200)};
+$("#adminOpen").onclick=()=>$("#loginDialog").showModal();$("#loginClose").onclick=()=>$("#loginDialog").close();
+$("#loginForm").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){$("#loginMsg").textContent="登入失敗，請檢查 Email 和密碼。";$("#loginMsg").className="notice";return}const {data:admin}=await db.from("admins").select("user_id").eq("user_id",data.user.id).maybeSingle();if(!admin){await db.auth.signOut();$("#loginMsg").textContent="此帳號沒有主辦方權限。";return}$("#loginDialog").close();$("#adminPanel").classList.remove("hidden");$("#adminPanel").scrollIntoView({behavior:"smooth"});loadAdminEvents()};
+$("#logout").onclick=async()=>{await db.auth.signOut();$("#adminPanel").classList.add("hidden")};
+async function loadAdminEvents(){const {data,error}=await db.from("events").select("*").order("event_date",{ascending:true});$("#adminEvents").innerHTML=error?"無法載入賽事":(data||[]).map(e=>eventCard(e,true)).join("")||"目前沒有賽事"}
+$("#eventForm").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);const payload={name:f.get("name").trim(),event_date:f.get("event_date"),start_time:f.get("start_time")||null,location:f.get("location").trim(),address:f.get("address").trim()||null,fee:Number(f.get("fee")||0),limit_count:f.get("limit_count")?Number(f.get("limit_count")):null,notes:f.get("notes").trim()||null,published:true,status:"open"};const {error}=await db.from("events").insert(payload);$("#adminMsg").textContent=error?"建立失敗，請檢查欄位。":"賽事已建立並發布！";$("#adminMsg").className=error?"notice":"notice ok";if(!error){ev.target.reset();loadEvents();loadAdminEvents()}};
+window.toggleEvent=async(id,status)=>{const next=status==="open"?"closed":"open";const {error}=await db.from("events").update({status:next}).eq("id",id);if(error)alert("更新失敗");else{loadEvents();loadAdminEvents()}};
+window.viewSignups=async(id,name)=>{const {data,error}=await db.from("signups").select("player_name,phone,nickname,team,note,created_at").eq("event_id",id).order("created_at");if(error){alert("無法讀取名單");return}const lines=(data||[]).map((x,i)=>`${i+1}. ${x.player_name}｜${x.phone||"未填電話"}｜${x.nickname||""}`).join("\n");alert(name+" 報名名單（"+(data||[]).length+"人）\n\n"+(lines||"尚無報名"))};
+db.auth.getSession().then(async({data})=>{if(data.session){const {data:a}=await db.from("admins").select("user_id").eq("user_id",data.session.user.id).maybeSingle();if(a){$("#adminPanel").classList.remove("hidden");loadAdminEvents()}}});loadEvents();
+</script></body></html>
