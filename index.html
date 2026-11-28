@@ -21,6 +21,7 @@
 <footer>WBA 野鳥盃｜野鳥陀螺協會<br>OFFICIAL TOURNAMENT ENTRY</footer>
 <dialog id="signupDialog"><form id="signupForm"><h2 id="signupTitle">個人賽報名</h2><p class="muted" id="signupInfo"></p><input type="hidden" name="event_id"><label>玩家姓名</label><input name="player_name" required maxlength="60" placeholder="請輸入姓名"><label>聯絡電話</label><input name="phone" type="tel" placeholder="請輸入聯絡電話"><label>遊戲暱稱（選填）</label><input name="nickname" maxlength="60"><label>隊伍（選填）</label><input name="team" maxlength="60"><label>備註（選填）</label><textarea name="note" rows="2"></textarea><div class="row"><button type="submit">確認報名</button><button type="button" class="secondary" id="signupClose">取消</button></div><p id="signupMsg"></p></form></dialog>
 <dialog id="loginDialog"><form id="loginForm"><h2>主辦方登入</h2><label>管理員 Email</label><input name="email" type="email" required autocomplete="username"><label>密碼</label><input name="password" type="password" required autocomplete="current-password"><p id="loginMsg"></p><div class="row"><button type="submit">登入</button><button type="button" class="secondary" id="loginClose">取消</button></div></form></dialog>
+<dialog id="recoveryDialog"><form id="recoveryForm"><h2>設定新的管理員密碼</h2><label>新密碼（至少 8 個字元）</label><input name="password" type="password" minlength="8" required autocomplete="new-password"><label>再次輸入新密碼</label><input name="confirm" type="password" minlength="8" required autocomplete="new-password"><p id="recoveryMsg"></p><button type="submit">儲存新密碼</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://irtxyrtcehylfcirickf.supabase.co";
@@ -41,5 +42,20 @@ async function loadAdminEvents(){const {data,error}=await db.from("events").sele
 $("#eventForm").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);const payload={name:f.get("name").trim(),event_date:f.get("event_date"),start_time:f.get("start_time")||null,location:f.get("location").trim(),address:f.get("address").trim()||null,fee:Number(f.get("fee")||0),limit_count:f.get("limit_count")?Number(f.get("limit_count")):null,notes:f.get("notes").trim()||null,published:true,status:"open"};const {error}=await db.from("events").insert(payload);$("#adminMsg").textContent=error?"建立失敗，請檢查欄位。":"賽事已建立並發布！";$("#adminMsg").className=error?"notice":"notice ok";if(!error){ev.target.reset();loadEvents();loadAdminEvents()}};
 window.toggleEvent=async(id,status)=>{const next=status==="open"?"closed":"open";const {error}=await db.from("events").update({status:next}).eq("id",id);if(error)alert("更新失敗");else{loadEvents();loadAdminEvents()}};
 window.viewSignups=async(id,name)=>{const {data,error}=await db.from("signups").select("player_name,phone,nickname,team,note,created_at").eq("event_id",id).order("created_at");if(error){alert("無法讀取名單");return}const lines=(data||[]).map((x,i)=>`${i+1}. ${x.player_name}｜${x.phone||"未填電話"}｜${x.nickname||""}`).join("\n");alert(name+" 報名名單（"+(data||[]).length+"人）\n\n"+(lines||"尚無報名"))};
+
+db.auth.onAuthStateChange((event, session)=>{
+  if(event==="PASSWORD_RECOVERY") $("#recoveryDialog").showModal();
+});
+$("#recoveryForm").onsubmit=async ev=>{
+  ev.preventDefault();
+  const f=new FormData(ev.target), password=f.get("password"), confirm=f.get("confirm");
+  if(password!==confirm){$("#recoveryMsg").textContent="兩次輸入的密碼不一致。";$("#recoveryMsg").className="notice";return}
+  const {error}=await db.auth.updateUser({password});
+  if(error){$("#recoveryMsg").textContent="密碼更新失敗："+error.message;$("#recoveryMsg").className="notice";return}
+  $("#recoveryMsg").textContent="密碼已更新！請使用新密碼登入主辦方後台。";
+  $("#recoveryMsg").className="notice ok";
+  setTimeout(()=>{$("#recoveryDialog").close();history.replaceState(null,"",location.pathname)},1600);
+};
+
 db.auth.getSession().then(async({data})=>{if(data.session){const {data:a}=await db.from("admins").select("user_id").eq("user_id",data.session.user.id).maybeSingle();if(a){$("#adminPanel").classList.remove("hidden");loadAdminEvents()}}});loadEvents();
 </script></body></html>
