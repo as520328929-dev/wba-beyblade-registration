@@ -13,23 +13,14 @@
 <section class="hero"><img src="2887A5D7-FFE9-4B15-962E-F170C55F7D13.png" alt="WBA 野鳥盃主視覺"></section>
 <main><section class="intro"><div class="eyebrow">WBA野鳥陀螺協會</div><h1>賽事</h1><p class="sub">選擇場次，填寫資料即可完成報名。</p></section>
 <style>
-.main-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 22px}
+.main-tabs{display:grid;grid-template-columns:1fr;gap:10px;margin:18px 0 22px}
 .main-tab{background:#171112;border:1px solid #654044;color:#d8c6c2;border-radius:9px;padding:14px 8px;font:700 15px "Noto Sans TC";line-height:1.45}
-.main-tab[aria-selected="true"]{background:linear-gradient(120deg,#8d1c27,#bd2935);border-color:#e34a56;color:#fff;box-shadow:0 4px 18px #8d1c2744}
-#battleSection{margin:18px 0 28px}.battle-intro{border:1px solid #553336;border-left:4px solid var(--red);background:linear-gradient(145deg,#1b1414,#100c0d);border-radius:8px;padding:14px;margin-bottom:12px}
-.battle-frame{display:block;width:100%;height:78vh;min-height:620px;border:1px solid #604347;border-radius:10px;background:#080708}
-.battle-open{display:block;text-align:center;margin:10px 0;color:#efb8b8}
-@media(max-width:520px){.main-tab{font-size:13px;padding:12px 5px}.battle-frame{height:76vh;min-height:560px}}
+
+
+
+
+@media(max-width:520px){.main-tab{font-size:13px;padding:12px 5px}}
 </style>
-<nav class="main-tabs" aria-label="賽事分類">
-<button type="button" class="main-tab" id="signupTab" aria-selected="true">賽事報名選單</button>
-<button type="button" class="main-tab" id="battleTab" aria-selected="false">賽事即時戰況</button>
-</nav>
-<section id="battleSection" class="hidden">
-<div class="battle-intro"><b style="color:var(--gold)">WBA 野鳥盃｜賽事即時戰況</b><div class="muted" style="font-size:13px;margin-top:4px">查看賽程、比分、勝負與即時紀錄</div></div>
-<iframe class="battle-frame" src="https://rock197136-web.github.io/BX/" title="WBA 野鳥盃賽事即時戰況" loading="lazy" allow="fullscreen"></iframe>
-<a class="battle-open" href="https://rock197136-web.github.io/BX/" target="_blank" rel="noopener noreferrer">若畫面無法顯示，點此另開賽事對戰系統</a>
-</section>
 <div id="signupSection"><div class="rules"><b>賽事共同規範</b><br>所有賽事版本全開、禁止盜版、禁止改造固鎖、鐵軸、尖軸。</div>
 <h2>開放報名場次</h2><div id="events"><div class="empty">賽事載入中…</div></div>
 <h2>報名須知</h2><div class="note"><p>1. 請選擇主辦方已發布的賽事場次。</p><p>2. 名額額滿或報名截止後，將停止接受報名。</p><p>3. 玩家個人資料僅供主辦方管理，不會公開顯示。</p></div>
@@ -51,16 +42,6 @@ const SUPABASE_KEY="sb_publishable_sspCG5RBDXNEcRawahIUxg_4dHZajbz";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s); const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let currentEvents=[];
-function selectMainTab(which){
- const signup=which==="signup";
- $("#signupSection").classList.toggle("hidden",!signup);
- $("#battleSection").classList.toggle("hidden",signup);
- $("#signupTab").setAttribute("aria-selected",String(signup));
- $("#battleTab").setAttribute("aria-selected",String(!signup));
- if(!signup) $("#battleSection").scrollIntoView({behavior:"smooth",block:"start"});
-}
-$("#signupTab").onclick=()=>selectMainTab("signup");
-$("#battleTab").onclick=()=>selectMainTab("battle");
 function fmtDate(d){return d?new Date(d+"T00:00:00").toLocaleDateString("zh-TW",{year:"numeric",month:"2-digit",day:"2-digit",weekday:"short"}):"—"}
 function formatEventNotes(value){return String(value||"").split(/\r?\n/).map(line=>{const t=line.trim();if(!t)return "";const bullet=/^\*+/.test(t);const clean=t.replace(/^\*+\s*/,"");return bullet?"<div class=\"note-bullet\">・"+esc(clean)+"</div>":esc(clean)}).join("<br>")}
 function eventCard(e,admin=false){const full=e.status==="full"||(e.limit_count&&e.signup_count>=e.limit_count);const open=e.status==="open"&&!full;return `<article class="event"><div class="event-head"><h3>${esc(e.name)}</h3><span class="pill">${open?"報名中":full?"已額滿":"已截止"}</span></div><div class="details"><span class="label">日期</span><span>${fmtDate(e.event_date)}</span>${e.report_time?`<span class="label">報到時間</span><span>${esc(String(e.report_time).slice(0,5))}</span>`:""}${e.start_time?`<span class="label">開賽時間</span><span>${esc(String(e.start_time).slice(0,5))}</span>`:""}<span class="label">地點</span><span>${esc(e.location)} ${e.address?"｜"+esc(e.address):""}</span><span class="label">報名費</span><span>NT$ ${Number(e.fee||0).toLocaleString()}</span>${e.buy_life_enabled?`<span class="label">買命</span><span>本場開放｜NT$ ${Number(e.buy_life_fee||0).toLocaleString()}</span>`:`<span class="label">買命</span><span>本場不開放</span>`}${e.starting_player_count?`<span class="label">開賽門檻</span><span>${Number(e.starting_player_count)} 人</span>`:""}${!admin?`<div class="event-actions">${open?`<button class="btn" onclick="openSignup(\'${e.id}\')">立即報名</button>`:""}<button class="btn secondary" onclick="openCancel(\'${e.id}\')">取消報名</button></div>`:""}</div>${e.poster_url?`<img class="event-poster" src="${esc(e.poster_url)}" alt="${esc(e.name)} 賽事文宣圖">`:""}${e.notes?`<div class="event-notes">${formatEventNotes(e.notes)}</div>`:""}${admin?`<div class="row"><button class="secondary" onclick="editEvent(\'${e.id}\')">編輯賽事</button><button class="secondary" onclick="toggleEvent('${e.id}','${e.status}')">${e.status==="open"?"關閉報名":"重新開放"}</button><button class="secondary" onclick="viewSignups('${e.id}','${esc(e.name)}')">查看名單</button><button class="secondary" style="border-color:#b8323c;color:#ff777f" onclick="deleteEvent('${e.id}','${esc(e.name)}')">刪除賽事</button></div>`:""}</article>`}
