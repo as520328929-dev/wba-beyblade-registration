@@ -22,6 +22,7 @@
 <footer>WBA 野鳥盃｜野鳥陀螺協會<br>OFFICIAL TOURNAMENT ENTRY</footer>
 <dialog id="signupDialog"><form id="signupForm"><h2 id="signupTitle">個人賽報名</h2><p class="muted" id="signupInfo"></p><input type="hidden" name="event_id"><label>選手暱稱</label><input name="player_name" required maxlength="60" placeholder="請輸入選手暱稱"><label>聯絡電話</label><input name="phone" type="tel" placeholder="請輸入聯絡電話"><div class="muted" style="margin:8px 0 16px;padding:12px;border:1px solid #604347;border-radius:10px"><div style="margin-bottom:6px;font-weight:700">社群網址</div><p style="margin:6px 0;color:#e5b8b8">點我加入比賽群，開賽賽程表都只會上傳於「野鳥盃比賽群」！！</p><a href="https://line.me/ti/g2/XtQIdUBwQIoyhp4sJblee01o5yHoe7SI8m1hSQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default" target="_blank" rel="noopener noreferrer" style="color:#e5b8b8;text-decoration:underline">立即加入野鳥盃比賽群</a><div style="text-align:center;margin-top:12px"><img alt="野鳥盃比賽群 QR Code" style="width:220px;max-width:100%;height:auto;background:white;padding:8px;border-radius:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=https%3A%2F%2Fline.me%2Fti%2Fg2%2FXtQIdUBwQIoyhp4sJblee01o5yHoe7SI8m1hSQ%3Futm_source%3Dinvitation%26utm_medium%3Dlink_copy%26utm_campaign%3Ddefault"></div></div><label>隊伍（選填）</label><input name="team" maxlength="60"><label>備註（選填）</label><textarea name="note" rows="2"></textarea><div class="row"><button type="submit">確認報名</button><button type="button" class="secondary" id="signupClose">取消</button></div><p id="signupMsg"></p></form></dialog>
 <dialog id="cancelDialog"><form id="cancelForm"><h2>取消報名</h2><p class="muted" id="cancelInfo"></p><input type="hidden" name="event_id"><label>選手暱稱</label><input name="player_name" required maxlength="60" placeholder="請輸入報名時使用的選手暱稱"><label>報名時使用的聯絡電話</label><input name="phone" type="tel" required placeholder="請輸入報名時的電話"><p class="muted">系統會核對暱稱及電話，確認後取消該場報名。</p><div class="row"><button type="submit">確認取消報名</button><button type="button" class="secondary" id="cancelClose">返回</button></div><p id="cancelMsg"></p></form></dialog>
+<dialog id="adminSignupsDialog"><h2 id="adminSignupsTitle">報名名單</h2><p id="adminSignupsMsg" class="muted"></p><div id="adminSignupsList"></div><button type="button" class="secondary" id="adminSignupsClose">關閉</button></dialog>
 <dialog id="loginDialog"><form id="loginForm"><h2>主辦方登入</h2><label>管理員 Email</label><input name="email" type="email" required autocomplete="username"><label>密碼</label><input name="password" type="password" required autocomplete="current-password"><p id="loginMsg"></p><p><button type="button" class="secondary" id="forgotPassword">忘記密碼？寄送重設信</button></p><div class="row"><button type="submit">登入</button><button type="button" class="secondary" id="loginClose">取消</button></div></form></dialog>
 <dialog id="recoveryDialog"><form id="recoveryForm"><h2>設定新的管理員密碼</h2><label>新密碼（至少 8 個字元）</label><input name="password" type="password" minlength="8" required autocomplete="new-password"><label>再次輸入新密碼</label><input name="confirm" type="password" minlength="8" required autocomplete="new-password"><p id="recoveryMsg"></p><button type="submit">儲存新密碼</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -60,7 +61,37 @@ window.deleteEvent=async(id,name)=>{
   await loadEvents();
   await loadAdminEvents();
 };
-window.viewSignups=async(id,name)=>{const {data,error}=await db.from("signups").select("player_name,phone,team,note,created_at").eq("event_id",id).order("created_at");if(error){alert("無法讀取名單");return}const lines=(data||[]).map((x,i)=>`${i+1}. ${x.player_name}｜${x.phone||"未填電話"}`).join("\n");alert(name+" 報名名單（"+(data||[]).length+"人）\n\n"+(lines||"尚無報名"))};
+let adminSignupEventId=null;
+$("#adminSignupsClose").onclick=()=>$("#adminSignupsDialog").close();
+window.viewSignups=async(id,name)=>{
+  adminSignupEventId=id;
+  $("#adminSignupsTitle").textContent=name+"｜報名名單";
+  $("#adminSignupsMsg").textContent="名單載入中…";
+  $("#adminSignupsList").innerHTML="";
+  $("#adminSignupsDialog").showModal();
+  await refreshAdminSignups();
+};
+async function refreshAdminSignups(){
+  const {data,error}=await db.from("signups").select("id,player_name,phone,team,created_at").eq("event_id",adminSignupEventId).order("created_at");
+  if(error){$("#adminSignupsMsg").textContent="無法讀取名單，請稍後再試。";return}
+  $("#adminSignupsMsg").textContent="共 "+(data||[]).length+" 位選手。點選選手右側按鈕即可取消該筆報名。";
+  $("#adminSignupsList").innerHTML=(data||[]).length?(data||[]).map((x,i)=>`<div class="row" style="align-items:center;border-bottom:1px solid #493235;padding:10px 0"><div style="flex:1;min-width:0"><b>${i+1}. ${esc(x.player_name)}</b><div class="muted" style="font-size:12px">${esc(x.phone||"未填電話")}${x.team?"｜"+esc(x.team):""}</div></div><button type="button" class="secondary" data-admin-cancel="${x.id}" style="padding:8px 10px;font-size:12px">取消報名</button></div>`).join(""):'<div class="empty">目前沒有選手報名。</div>';
+}
+$("#adminSignupsList").onclick=async ev=>{
+  const b=ev.target.closest("[data-admin-cancel]");
+  if(!b)return;
+  const signupId=b.dataset.adminCancel;
+  const label=b.parentElement.querySelector("b")?.textContent||"這位選手";
+  if(!confirm("確定要取消「"+label+"」的本場報名嗎？"))return;
+  b.disabled=true;b.textContent="處理中…";
+  const {data:deletedId,error}=await db.rpc("admin_cancel_wba_signup",{p_signup_id:signupId});
+  if(error||!deletedId){alert(error?.message?.includes("admin_only")?"只有管理員可以執行此操作。":"取消失敗，請重新整理後再試。");b.disabled=false;b.textContent="取消報名";return}
+  const sync=await db.functions.invoke("google-sheets-sync",{body:{action:"cancel_signup",event_id:adminSignupEventId,signup_id:deletedId}});
+  if(sync.error||sync.data?.ok!==true)alert("網站報名已取消，但 Google 試算表同步失敗，請通知管理員檢查。");
+  await refreshAdminSignups();
+  await loadEvents();
+  await loadAdminEvents();
+};
 
 db.auth.onAuthStateChange((event, session)=>{
   if(event==="PASSWORD_RECOVERY") $("#recoveryDialog").showModal();
