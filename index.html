@@ -64,21 +64,21 @@ $("#loginForm").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.
 let adminNotificationChannel=null;$("#logout").onclick=async()=>{if(adminNotificationChannel){await db.removeChannel(adminNotificationChannel);adminNotificationChannel=null}await db.auth.signOut();$("#adminPanel").classList.add("hidden")};
 async function loadAdminNotifications(){
  const box=$("#adminNotifications");if(!box)return;
- const {data,error}=await db.from("admin_notifications").select("id,event_name,player_name,action,created_at,read_at").order("created_at",{ascending:false}).limit(50);
+ const {error:cleanupError}=await db.from("admin_notifications").delete().not("read_at","is",null);if(cleanupError){box.textContent="通知清理失敗，請重新整理或重新登入。";return}const {data,error}=await db.from("admin_notifications").select("id,event_name,player_name,action,created_at,read_at").order("created_at",{ascending:false}).limit(50);
  if(error){box.textContent="通知載入失敗，請重新整理或重新登入。";return}
  const rows=data||[],unread=rows.filter(x=>!x.read_at).length;
  $("#adminUnreadCount").textContent=unread+" 則未讀";
- box.innerHTML=rows.length?rows.map(x=>{const isNew=!x.read_at;const action=x.action==="signup"?"報名通知":"取消報名通知";const dt=new Date(x.created_at).toLocaleString("zh-TW");return '<div class="admin-notice-item '+(isNew?"unread":"")+'"><div><b>'+action+'</b>｜'+esc(x.player_name)+'</div><div>'+esc(x.event_name)+'</div><div class="admin-notice-meta">'+esc(dt)+(isNew?'｜<span style="color:#f2b7b7">未讀</span>':'｜已讀')+'</div>'+(isNew?'<button type="button" class="secondary" data-notice-read="'+x.id+'">標記已讀</button>':'')+'</div>'}).join(""):'<div class="empty">目前沒有報名或取消報名通知。</div>';
+ box.innerHTML=rows.length?rows.map(x=>{const isNew=!x.read_at;const action=x.action==="signup"?"報名通知":"取消報名通知";const dt=new Date(x.created_at).toLocaleString("zh-TW");return '<div class="admin-notice-item '+(isNew?"unread":"")+'"><div><b>'+action+'</b>｜'+esc(x.player_name)+'</div><div>'+esc(x.event_name)+'</div><div class="admin-notice-meta">'+esc(dt)+(isNew?'｜<span style="color:#f2b7b7">未讀</span>':'｜已讀')+'</div>'+(isNew?'<button type="button" class="secondary" data-notice-read="'+x.id+'">已讀並刪除</button>':'')+'</div>'}).join(""):'<div class="empty">目前沒有報名或取消報名通知。</div>';
 }
 async function markAdminNotificationRead(id){
- const {error}=await db.from("admin_notifications").update({read_at:new Date().toISOString()}).eq("id",id);
- if(error){alert("更新通知狀態失敗，請稍後再試。");return}
+ const {error}=await db.from("admin_notifications").delete().eq("id",id);
+ if(error){alert("刪除通知失敗，請稍後再試。");return}
  await loadAdminNotifications();
 }
 $("#adminNotifications").onclick=ev=>{const b=ev.target.closest("[data-notice-read]");if(b)markAdminNotificationRead(b.dataset.noticeRead)};
 $("#markAllNotificationsRead").onclick=async()=>{
- const {error}=await db.from("admin_notifications").update({read_at:new Date().toISOString()}).is("read_at",null);
- if(error){alert("更新通知狀態失敗，請稍後再試。");return}
+ const {error}=await db.from("admin_notifications").delete().not("id","is",null);
+ if(error){alert("清除通知失敗，請稍後再試。");return}
  await loadAdminNotifications();
 };
 function subscribeAdminNotifications(){
