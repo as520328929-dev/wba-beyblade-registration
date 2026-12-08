@@ -169,5 +169,5 @@ $("#recoveryForm").onsubmit=async ev=>{
   setTimeout(()=>{$("#recoveryDialog").close();history.replaceState(null,"",location.pathname)},1600);
 };
 
-db.auth.getSession().then(async({data})=>{if(data.session){const {data:a}=await db.from("admins").select("user_id").eq("user_id",data.session.user.id).maybeSingle();if(a){$("#adminPanel").classList.remove("hidden");loadAdminEvents()}else{activeMember=data.session.user}}});loadEvents();
+db.auth.getSession().then(async({data})=>{if(data.session){const {data:a}=await db.from("admins").select("user_id").eq("user_id",data.session.user.id).maybeSingle();if(a){$("#adminPanel").classList.remove("hidden");loadAdminEvents()}else{activeMember=data.session.user}}});loadEvents();loadMemberTop24();
 </script></body></html>
