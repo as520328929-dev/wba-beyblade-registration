@@ -66,31 +66,16 @@ create table if not exists public.member_points (
 create index if not exists member_points_season_member_idx
   on public.member_points(season_id, member_id);
 
-create table if not exists public.signup_claim_requests (
-  id uuid primary key default gen_random_uuid(),
-  member_id uuid not null references auth.users(id) on delete cascade,
-  signup_id uuid not null references public.signups(id) on delete restrict,
-  status text not null default 'pending'
-    check (status in ('pending', 'approved', 'rejected')),
-  reviewed_by uuid references auth.users(id) on delete set null,
-  reviewed_at timestamptz,
-  created_at timestamptz not null default now(),
-  constraint signup_claim_requests_member_signup_unique unique (member_id, signup_id)
-);
-
 alter table public.player_profiles enable row level security;
 alter table public.seasons enable row level security;
 alter table public.competition_results enable row level security;
 alter table public.member_points enable row level security;
-alter table public.signup_claim_requests enable row level security;
 
 -- Explicit API grants; RLS below remains the row-level security boundary.
 grant select, insert, update on public.player_profiles to authenticated;
 grant select on public.seasons to anon, authenticated;
 grant select on public.competition_results to authenticated;
 grant select on public.member_points to authenticated;
-grant select, insert on public.signup_claim_requests to authenticated;
-grant select, update on public.signup_claim_requests to authenticated;
 
 drop policy if exists "Members read own profile" on public.player_profiles;
 create policy "Members read own profile"
@@ -146,28 +131,6 @@ create policy "Admins manage member points"
   on public.member_points for all to authenticated
   using (public.is_wba_admin())
   with check (public.is_wba_admin());
-
-drop policy if exists "Members read own claim requests" on public.signup_claim_requests;
-create policy "Members read own claim requests"
-  on public.signup_claim_requests for select to authenticated
-  using ((select auth.uid()) = member_id);
-
-drop policy if exists "Members submit own claim requests" on public.signup_claim_requests;
-create policy "Members submit own claim requests"
-  on public.signup_claim_requests for insert to authenticated
-  with check ((select auth.uid()) = member_id and status = 'pending'
-    and reviewed_by is null and reviewed_at is null);
-
-drop policy if exists "Admins review claim requests" on public.signup_claim_requests;
-create policy "Admins review claim requests"
-  on public.signup_claim_requests for update to authenticated
-  using (public.is_wba_admin())
-  with check (public.is_wba_admin());
-
-drop policy if exists "Admins read all claim requests" on public.signup_claim_requests;
-create policy "Admins read all claim requests"
-  on public.signup_claim_requests for select to authenticated
-  using (public.is_wba_admin());
 
 -- The member_id on signups is deliberately not directly writable by clients.
 -- Bind it only in a separately reviewed signup RPC after the profile/auth flow is implemented.
