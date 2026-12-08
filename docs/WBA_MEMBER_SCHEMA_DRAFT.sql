@@ -22,6 +22,26 @@ create table if not exists public.player_profiles (
 alter table public.signups
   add column if not exists member_id uuid references auth.users(id) on delete set null;
 
+-- Maintain profile timestamps server-side.
+create or replace function public.set_player_profile_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  new.updated_at = now();
+  return new;
+end;
+$;
+
+revoke all on function public.set_player_profile_updated_at() from public, anon, authenticated;
+
+drop trigger if exists player_profiles_set_updated_at on public.player_profiles;
+create trigger player_profiles_set_updated_at
+before update on public.player_profiles
+for each row execute function public.set_player_profile_updated_at();
+
+
 create index if not exists signups_member_id_idx on public.signups(member_id);
 
 create table if not exists public.seasons (
