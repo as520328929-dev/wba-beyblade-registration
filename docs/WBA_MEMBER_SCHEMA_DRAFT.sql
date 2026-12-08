@@ -112,9 +112,10 @@ alter table public.member_points enable row level security;
 -- Explicit API grants; RLS below remains the row-level security boundary.
 grant select, insert, update on public.player_profiles to authenticated;
 grant select on public.seasons to anon, authenticated;
-grant select on public.competition_results to authenticated;
+grant insert, update, delete on public.seasons to authenticated;
+grant select, insert, update, delete on public.competition_results to authenticated;
 grant select on public.signups to authenticated;
-grant select on public.member_points to authenticated;
+grant select, insert, update, delete on public.member_points to authenticated;
 
 drop policy if exists "Members read own profile" on public.player_profiles;
 create policy "Members read own profile"
