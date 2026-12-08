@@ -48,13 +48,31 @@ create table if not exists public.seasons (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   starts_at timestamptz not null,
-  ends_at timestamptz generated always as (starts_at + interval '30 days') stored,
+  ends_at timestamptz not null,
   status text not null default 'scheduled'
     check (status in ('scheduled', 'active', 'pending_settlement', 'archived')),
   settled_at timestamptz,
   created_at timestamptz not null default now(),
   constraint seasons_valid_window check (ends_at > starts_at)
 );
+
+create or replace function public.set_season_end_date()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  new.ends_at = new.starts_at + interval '30 days';
+  return new;
+end;
+$;
+
+revoke all on function public.set_season_end_date() from public, anon, authenticated;
+
+drop trigger if exists seasons_set_end_date on public.seasons;
+create trigger seasons_set_end_date
+before insert or update of starts_at on public.seasons
+for each row execute function public.set_season_end_date();
 
 create unique index if not exists seasons_one_active_idx
   on public.seasons ((status))
