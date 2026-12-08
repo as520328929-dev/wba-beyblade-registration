@@ -138,6 +138,26 @@ create policy "Members read own signups"
   on public.signups for select to authenticated
   using ((select auth.uid()) = member_id);
 
+
+-- Public leaderboard exposes only display nickname and aggregate points.
+-- It intentionally does not expose email, phone, auth user IDs, or signup details.
+create or replace view public.member_top24
+with (security_invoker = false)
+as
+select
+  row_number() over (order by sum(mp.points) desc, min(lower(pp.nickname)))::integer as rank,
+  pp.nickname,
+  sum(mp.points)::integer as points
+from public.member_points mp
+join public.player_profiles pp on pp.user_id = mp.member_id
+join public.seasons s on s.id = mp.season_id
+where s.status = 'active'
+group by pp.user_id, pp.nickname
+order by sum(mp.points) desc, min(lower(pp.nickname))
+limit 24;
+
+grant select on public.member_top24 to anon, authenticated;
+
 -- The member_id on signups is deliberately not directly writable by clients.
 -- Bind it only inside the SECURITY DEFINER signup RPC below; never accept member_id from the browser.
 revoke update (member_id) on public.signups from anon, authenticated;
