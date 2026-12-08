@@ -27,12 +27,12 @@ create or replace function public.set_player_profile_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   new.updated_at = now();
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.set_player_profile_updated_at() from public, anon, authenticated;
 
@@ -60,12 +60,12 @@ create or replace function public.set_season_end_date()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   new.ends_at = new.starts_at + interval '30 days';
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.set_season_end_date() from public, anon, authenticated;
 
@@ -179,10 +179,8 @@ create policy "Members read own signups"
 
 
 -- Public leaderboard exposes only display nickname and aggregate points.
--- It intentionally does not expose email, phone, auth user IDs, or signup details.
-create or replace view public.member_top24
-with (security_invoker = false)
-as
+-- A materialized view stores only the public aggregate, avoiding a SECURITY DEFINER view.
+create materialized view public.member_top24 as
 select
   row_number() over (order by sum(mp.points) desc, min(lower(pp.nickname)))::integer as rank,
   pp.nickname,
@@ -196,6 +194,24 @@ order by sum(mp.points) desc, min(lower(pp.nickname))
 limit 32;
 
 grant select on public.member_top24 to anon, authenticated;
+
+create or replace function public.refresh_member_leaderboard()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  refresh materialized view public.member_top24;
+  return null;
+end;
+$$;
+
+revoke all on function public.refresh_member_leaderboard() from public, anon, authenticated;
+
+create trigger refresh_member_leaderboard_after_points
+after insert or update or delete on public.member_points
+for each statement execute function public.refresh_member_leaderboard();
 
 -- The member_id on signups is deliberately not directly writable by clients.
 -- Bind it only inside the SECURITY DEFINER signup RPC below; never accept member_id from the browser.
