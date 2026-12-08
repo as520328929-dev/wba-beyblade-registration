@@ -132,6 +132,11 @@ create policy "Admins manage member points"
   using (public.is_wba_admin())
   with check (public.is_wba_admin());
 
+drop policy if exists "Members read own signups" on public.signups;
+create policy "Members read own signups"
+  on public.signups for select to authenticated
+  using ((select auth.uid()) = member_id);
+
 -- The member_id on signups is deliberately not directly writable by clients.
 -- Bind it only in a separately reviewed signup RPC after the profile/auth flow is implemented.
 revoke update (member_id) on public.signups from anon, authenticated;
