@@ -4,7 +4,7 @@
 --   public.is_wba_admin() exists.
 --   public.signups.id and public.signups.event_id are UUIDs.
 --   public.signups currently has no member_id column.
--- This draft intentionally does not alter existing signup RPCs or public signup policies.
+-- This draft preserves anonymous signup while revising the existing signup RPC to attach authenticated member IDs only when a member profile exists.
 
 begin;
 
@@ -74,7 +74,8 @@ alter table public.member_points enable row level security;
 -- Explicit API grants; RLS below remains the row-level security boundary.
 grant select, insert, update on public.player_profiles to authenticated;
 grant select on public.seasons to anon, authenticated;
-grant select on public.competition_results to authenticated;\ngrant select on public.signups to authenticated;
+grant select on public.competition_results to authenticated;
+grant select on public.signups to authenticated;
 grant select on public.member_points to authenticated;
 
 drop policy if exists "Members read own profile" on public.player_profiles;
@@ -138,7 +139,7 @@ create policy "Members read own signups"
   using ((select auth.uid()) = member_id);
 
 -- The member_id on signups is deliberately not directly writable by clients.
--- Bind it only in a separately reviewed signup RPC after the profile/auth flow is implemented.
+-- Bind it only inside the SECURITY DEFINER signup RPC below; never accept member_id from the browser.
 revoke update (member_id) on public.signups from anon, authenticated;
 
 
