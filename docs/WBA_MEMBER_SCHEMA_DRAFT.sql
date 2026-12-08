@@ -136,4 +136,52 @@ create policy "Admins manage member points"
 -- Bind it only in a separately reviewed signup RPC after the profile/auth flow is implemented.
 revoke update (member_id) on public.signups from anon, authenticated;
 
+
+-- Preserve anonymous registration; bind only the authenticated user's own account
+-- after they have completed a member profile. The browser cannot supply member_id.
+create or replace function public.submit_wba_signup(
+  p_event_id uuid,
+  p_player_name text,
+  p_phone text default null,
+  p_team text default null,
+  p_note text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_event public.events%rowtype;
+  v_signup_id uuid;
+  v_name text := nullif(btrim(coalesce(p_player_name, '')), '');
+  v_member_id uuid := auth.uid();
+begin
+  if v_name is null then raise exception '請輸入選手暱稱'; end if;
+
+  if v_member_id is not null and not exists (
+    select 1 from public.player_profiles pp where pp.user_id = v_member_id
+  ) then
+    v_member_id := null;
+  end if;
+
+  select * into v_event from public.events where id = p_event_id for update;
+  if not found or v_event.published is distinct from true or v_event.status <> 'open' then
+    raise exception '此場次目前未開放報名'; end if;
+  if v_event.limit_count is not null and coalesce(v_event.signup_count, 0) >= v_event.limit_count then
+    raise exception '此場次名額已滿'; end if;
+  if exists (select 1 from public.signups where event_id = p_event_id and lower(btrim(player_name)) = lower(v_name)) then
+    raise exception 'duplicate_nickname'; end if;
+
+  insert into public.signups(event_id, player_name, phone, nickname, team, note, member_id)
+  values (p_event_id, v_name, nullif(btrim(coalesce(p_phone, '')), ''), null,
+          nullif(btrim(coalesce(p_team, '')), ''), nullif(btrim(coalesce(p_note, '')), ''), v_member_id)
+  returning id into v_signup_id;
+  return v_signup_id;
+end;
+$function$;
+
+revoke all on function public.submit_wba_signup(uuid, text, text, text, text) from public;
+grant execute on function public.submit_wba_signup(uuid, text, text, text, text) to anon, authenticated;
+
 commit;
