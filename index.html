@@ -43,7 +43,7 @@
 <dialog id="memberDialog"><form id="memberAuthForm"><h2 id="memberDialogTitle">WBA 會員登入</h2><p class="member-muted">會員登入是選擇性功能，不登入也能照常報名比賽。</p><label>Email</label><input name="email" type="email" required autocomplete="email" placeholder="請輸入 Email"><label>密碼</label><input name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="至少 8 個字元"><div class="member-actions"><button type="submit" id="memberAuthSubmit">登入會員</button><button type="button" class="secondary" id="memberSwitch">建立會員</button></div><button type="button" class="secondary" id="memberForgot">忘記密碼</button><button type="button" class="secondary" id="memberDialogClose">關閉</button><p id="memberAuthMsg" aria-live="polite"></p></form></dialog>
 <dialog id="memberDashboard"><h2>WBA 會員中心</h2><p id="memberEmail" class="member-muted"></p><form id="memberProfileForm"><label>會員暱稱（全站不可重複）</label><input name="nickname" maxlength="24" required placeholder="設定你的會員暱稱"><button type="submit">儲存會員暱稱</button></form><h3>我的參賽紀錄</h3><div id="memberRecords" class="member-muted">登入後載入。</div><div class="member-actions" style="margin-top:16px"><button type="button" class="secondary" id="memberLogout">會員登出</button><button type="button" class="secondary" id="memberDashboardClose">關閉</button></div><p id="memberProfileMsg" aria-live="polite"></p></dialog>
 <dialog id="loginDialog"><form id="loginForm"><h2>主辦方登入</h2><label>管理員 Email</label><input name="email" type="email" required autocomplete="username"><label>密碼</label><input name="password" type="password" required autocomplete="current-password"><p id="loginMsg"></p><p><button type="button" class="secondary" id="forgotPassword">忘記密碼？寄送重設信</button></p><div class="row"><button type="submit">登入</button><button type="button" class="secondary" id="loginClose">取消</button></div></form></dialog>
-<dialog id="recoveryDialog"><form id="recoveryForm"><h2>設定新的管理員密碼</h2><label>新密碼（至少 8 個字元）</label><input name="password" type="password" minlength="8" required autocomplete="new-password"><label>再次輸入新密碼</label><input name="confirm" type="password" minlength="8" required autocomplete="new-password"><p id="recoveryMsg"></p><button type="submit">儲存新密碼</button></form></dialog>
+<dialog id="recoveryDialog"><form id="recoveryForm"><h2>設定新的登入密碼</h2><label>新密碼（至少 8 個字元）</label><input name="password" type="password" minlength="8" required autocomplete="new-password"><label>再次輸入新密碼</label><input name="confirm" type="password" minlength="8" required autocomplete="new-password"><p id="recoveryMsg"></p><button type="submit">儲存新密碼</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://irtxyrtcehylfcirickf.supabase.co";
@@ -146,7 +146,7 @@ $("#adminSignupsList").onclick=async ev=>{
 let memberMode="login";
 let activeMember=null;
 function setMemberMessage(message,ok=false){const el=$("#memberAuthMsg");if(!el)return;el.textContent=message;el.className=ok?"member-ok":"member-error"}
-$("#memberOpen").onclick=async()=>{const {data}=await db.auth.getSession();if(data.session){const {data:admin}=await db.from("admins").select("user_id").eq("user_id",data.session.user.id).maybeSingle();if(!admin){await showMemberDashboard(data.session.user);return}}memberMode="login";$("#memberDialogTitle").textContent="WBA 會員登入";$("#memberAuthSubmit").textContent="登入會員";$("#memberSwitch").textContent="建立會員";$("#memberDialog").showModal()};
+$("#memberOpen").onclick=async()=>{const {data}=await db.auth.getSession();if(data.session){const {data:admin}=await db.from("admins").select("user_id").eq("user_id",data.session.user.id).maybeSingle();if(admin){alert("目前登入的是主辦方帳號，請先登出後再使用會員帳號。");return}await showMemberDashboard(data.session.user);return}memberMode="login";$("#memberDialogTitle").textContent="WBA 會員登入";$("#memberAuthSubmit").textContent="登入會員";$("#memberSwitch").textContent="建立會員";$("#memberDialog").showModal()};
 $("#memberDialogClose").onclick=()=>$("#memberDialog").close();
 $("#memberDashboardClose").onclick=()=>$("#memberDashboard").close();
 $("#memberSwitch").onclick=()=>{memberMode=memberMode==="login"?"signup":"login";$("#memberDialogTitle").textContent=memberMode==="login"?"WBA 會員登入":"建立 WBA 會員";$("#memberAuthSubmit").textContent=memberMode==="login"?"登入會員":"註冊會員";$("#memberSwitch").textContent=memberMode==="login"?"建立會員":"返回登入";setMemberMessage("")};
@@ -164,7 +164,7 @@ $("#recoveryForm").onsubmit=async ev=>{
   if(password!==confirm){$("#recoveryMsg").textContent="兩次輸入的密碼不一致。";$("#recoveryMsg").className="notice";return}
   const {error}=await db.auth.updateUser({password});
   if(error){$("#recoveryMsg").textContent="密碼更新失敗："+error.message;$("#recoveryMsg").className="notice";return}
-  $("#recoveryMsg").textContent="密碼已更新！請使用新密碼登入主辦方後台。";
+  $("#recoveryMsg").textContent="密碼已更新！請使用新密碼登入會員或主辦方後台。";
   $("#recoveryMsg").className="notice ok";
   setTimeout(()=>{$("#recoveryDialog").close();history.replaceState(null,"",location.pathname)},1600);
 };
