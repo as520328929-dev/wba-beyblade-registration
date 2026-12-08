@@ -193,7 +193,7 @@ join public.seasons s on s.id = mp.season_id
 where s.status = 'active'
 group by pp.user_id, pp.nickname
 order by sum(mp.points) desc, min(lower(pp.nickname))
-limit 24;
+limit 32;
 
 grant select on public.member_top24 to anon, authenticated;
 
