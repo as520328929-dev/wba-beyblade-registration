@@ -50,7 +50,7 @@
 
 <h2>賽事與報名名單</h2><div id="adminEvents" class="muted">載入中…</div>
 </div>
-<div class="tab-panel" data-admin-panel="members"><div class="member-card" id="adminMemberTools"><h2>會員賽季與積分管理</h2><div id="adminSeasonStatus" class="member-muted">載入賽季資料中…</div><div class="member-actions"><button type="button" id="createSeasonBtn">開啟新 30 天賽季</button><button type="button" class="secondary" id="closeSeasonBtn">結束目前賽季</button></div><h3>登錄會員比賽成績</h3><form id="memberResultForm"><label>比賽場次</label><select name="event_id" required><option value="">請選擇賽事</option></select><label>會員選手</label><select name="member_id" required><option value="">請選擇會員</option></select><div class="row"><div><label>名次</label><input name="placement" type="number" min="1" required></div><div><label>本場積分</label><input name="points" type="number" min="0" required></div></div><button type="submit">儲存成績與積分</button><p id="memberResultMsg" class="member-muted"></p></form></div></div></section></main>
+<div class="tab-panel" data-admin-panel="members"><div class="member-card" id="adminMemberTools"><h2>會員賽季與積分管理</h2><div id="adminSeasonStatus" class="member-muted">載入賽季資料中…</div><div class="member-actions"><button type="button" id="createSeasonBtn">開啟新 30 天賽季</button><button type="button" class="secondary" id="closeSeasonBtn">結束目前賽季</button></div><h3>登錄會員比賽成績</h3><form id="memberResultForm"><label>比賽場次</label><select name="event_id" required><option value="">請選擇賽事</option></select><label>會員選手</label><select name="member_id" required><option value="">請選擇會員</option></select><div class="row"><div><label>名次</label><input name="placement" type="number" min="1" required></div><div><label>本場積分</label><input name="points" type="number" min="0" required></div></div><button type="submit">儲存成績與積分</button><p id="memberResultMsg" class="member-muted"></p></form><h3>所有會員積分</h3><input id="adminMemberSearch" type="search" placeholder="搜尋會員暱稱或戰隊"><div id="adminMemberList" class="member-muted">會員清單載入中…</div><div class="member-card" style="margin-top:16px"><h3>手動調整積分</h3><form id="memberAdjustmentForm"><input type="hidden" name="member_id"><label>選擇會員</label><input name="member_label" readonly placeholder="請從上方會員清單選擇"><div class="row"><div><label>積分增減（可填負數）</label><input name="points_delta" type="number" required placeholder="例如：10 或 -5"></div></div><label>調整原因（必填）</label><input name="reason" maxlength="300" required placeholder="例如：補登賽事積分／修正錯誤"><button type="submit">確認調整積分</button><p id="memberAdjustmentMsg" class="member-muted"></p></form></div></div></div></section></main>
 <footer>WBA 野鳥盃｜野鳥陀螺協會<br>OFFICIAL TOURNAMENT ENTRY</footer>
 <dialog id="signupDialog"><form id="signupForm"><h2 id="signupTitle">個人賽報名</h2><p class="muted" id="signupInfo"></p><input type="hidden" name="event_id"><label>選手暱稱</label><input name="player_name" required maxlength="60" placeholder="請輸入選手暱稱"><label>聯絡電話</label><input name="phone" type="tel" placeholder="請輸入聯絡電話"><div class="muted" style="margin:8px 0 16px;padding:12px;border:1px solid #604347;border-radius:10px"><div style="margin-bottom:6px;font-weight:700">社群網址</div><p style="margin:6px 0;color:#e5b8b8">點我加入比賽群，開賽賽程表都只會上傳於「野鳥盃比賽群」！！</p><a href="https://line.me/ti/g2/XtQIdUBwQIoyhp4sJblee01o5yHoe7SI8m1hSQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default" target="_blank" rel="noopener noreferrer" style="color:#e5b8b8;text-decoration:underline">立即加入野鳥盃比賽群</a><div style="text-align:center;margin-top:12px"><img alt="野鳥盃比賽群 QR Code" style="width:220px;max-width:100%;height:auto;background:white;padding:8px;border-radius:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=https%3A%2F%2Fline.me%2Fti%2Fg2%2FXtQIdUBwQIoyhp4sJblee01o5yHoe7SI8m1hSQ%3Futm_source%3Dinvitation%26utm_medium%3Dlink_copy%26utm_campaign%3Ddefault"></div></div><fieldset style="margin:14px 0;padding:12px;border:1px solid #604347;border-radius:10px"><legend style="padding:0 6px">報名場次（可複選）</legend><label style="display:flex;align-items:center;gap:10px;margin:8px 0"><input type="checkbox" name="signup_sessions" value="第一場" style="width:auto;margin:0">我要報名第「一」場</label><label style="display:flex;align-items:center;gap:10px;margin:8px 0"><input type="checkbox" name="signup_sessions" value="第二場" style="width:auto;margin:0">我要報名第「二」場</label></fieldset><label>隊伍（選填）</label><input name="team" maxlength="60"><label>備註（選填）</label><textarea name="note" rows="2"></textarea><div class="row"><button type="submit">確認報名</button><button type="button" class="secondary" id="signupClose">取消</button></div><p id="signupMsg"></p></form></dialog>
 <dialog id="checkSignupDialog"><form id="checkSignupForm"><h2>查詢報名結果</h2><p class="muted" id="checkSignupInfo"></p><input type="hidden" name="event_id"><label>報名時使用的選手暱稱</label><input name="player_name" required maxlength="60" placeholder="請輸入選手暱稱"><p class="muted">只需輸入報名時使用的選手暱稱。</p><p id="checkSignupMsg" aria-live="polite"></p><div class="row"><button type="submit">查詢</button><button type="button" class="secondary" id="checkSignupClose">關閉</button></div></form></dialog>
@@ -130,7 +130,57 @@ async function loadAdminMemberTools(){
  ]);
  form.elements.event_id.innerHTML='<option value="">請選擇賽事</option>'+(events.data||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'｜'+esc(x.event_date)+'</option>').join("");
  form.elements.member_id.innerHTML='<option value="">請選擇會員</option>'+(members.data||[]).map(x=>'<option value="'+esc(x.user_id)+'">'+esc(x.nickname)+'</option>').join("");
+ await loadAdminMemberList();
 }
+let adminMemberRows=[];
+async function loadAdminMemberList(){
+ const box=$("#adminMemberList"); if(!box)return;
+ const [{data:profiles,error:pErr},{data:season}]=await Promise.all([
+  db.from("player_profiles").select("user_id,nickname,team").order("nickname"),
+  db.from("seasons").select("id").eq("status","active").maybeSingle()
+ ]);
+ if(pErr){box.textContent="會員清單載入失敗，請確認管理員權限。";return}
+ const ids=(profiles||[]).map(x=>x.user_id); let totals={};
+ if(ids.length&&season){
+  const [{data:base,error:bErr},{data:adjust,error:aErr}]=await Promise.all([
+   db.from("member_points").select("member_id,points").eq("season_id",season.id).in("member_id",ids),
+   db.from("member_point_adjustments").select("member_id,points_delta").eq("season_id",season.id).in("member_id",ids)
+  ]);
+  if(bErr||aErr){box.textContent="積分資料載入失敗，請重新登入管理員帳號。";return}
+  (base||[]).forEach(x=>totals[x.member_id]=(totals[x.member_id]||0)+Number(x.points));
+  (adjust||[]).forEach(x=>totals[x.member_id]=(totals[x.member_id]||0)+Number(x.points_delta));
+ }
+ adminMemberRows=(profiles||[]).map(x=>({...x,points:totals[x.user_id]||0})).sort((a,b)=>b.points-a.points||a.nickname.localeCompare(b.nickname,"zh-Hant"));
+ renderAdminMemberList();
+}
+function renderAdminMemberList(){
+ const q=($("#adminMemberSearch")?.value||"").trim().toLowerCase();
+ const rows=adminMemberRows.filter(x=>(x.nickname+" "+(x.team||"")).toLowerCase().includes(q));
+ $("#adminMemberList").innerHTML=rows.length?rows.map((x,i)=>'<div class="member-record"><div class="event-head"><div><b>#'+(i+1)+' '+esc(x.nickname)+'</b><div class="member-muted">'+esc(x.team||"未加入戰隊")+'｜'+x.points+' 分</div></div><button type="button" class="secondary" data-adjust-member="'+esc(x.user_id)+'" style="padding:8px 10px;font-size:12px">調整積分</button></div></div>').join(""):'<div class="empty">找不到會員資料。</div>';
+}
+$("#adminMemberSearch").oninput=renderAdminMemberList;
+$("#adminMemberList").onclick=ev=>{
+ const b=ev.target.closest("[data-adjust-member]");if(!b)return;
+ const x=adminMemberRows.find(m=>m.user_id===b.dataset.adjustMember);if(!x)return;
+ const form=$("#memberAdjustmentForm");form.elements.member_id.value=x.user_id;form.elements.member_label.value=x.nickname+"｜目前 "+x.points+" 分";
+ $("#memberAdjustmentMsg").textContent="請輸入要增加或扣除的積分及原因。";
+ form.scrollIntoView({behavior:"smooth",block:"center"});
+};
+$("#memberAdjustmentForm").onsubmit=async ev=>{
+ ev.preventDefault();const form=ev.target,f=new FormData(form),msg=$("#memberAdjustmentMsg");
+ const member_id=String(f.get("member_id")||""),points_delta=Number(f.get("points_delta")),reason=String(f.get("reason")||"").trim();
+ if(!member_id){msg.textContent="請先從會員清單選擇會員。";return}
+ if(!Number.isInteger(points_delta)||points_delta===0){msg.textContent="積分請輸入非 0 整數。";return}
+ if(!reason){msg.textContent="請填寫調整原因。";return}
+ const {data:season,error:se}=await db.from("seasons").select("id").eq("status","active").maybeSingle();
+ if(se||!season){msg.textContent="目前沒有進行中的賽季，無法調整本季積分。";return}
+ const {data:userData}=await db.auth.getUser();
+ const {error}=await db.from("member_point_adjustments").insert({season_id:season.id,member_id,points_delta,reason,created_by:userData.user.id});
+ if(error){msg.textContent="積分調整失敗："+error.message;return}
+ msg.textContent="積分已調整，排行榜已更新。";msg.className="member-ok";
+ form.elements.points_delta.value="";form.elements.reason.value="";
+ await loadAdminMemberList();await loadMemberTop24();
+};
 $("#createSeasonBtn").onclick=async()=>{const {data,error}=await db.from("seasons").select("id");if(error){alert("無法讀取賽季資料。");return}const name="第"+((data||[]).length+1)+"季";const result=await db.from("seasons").insert({name,starts_at:new Date().toISOString(),status:"active"});if(result.error){alert(result.error.code==="23505"?"目前已有進行中的賽季。":"建立賽季失敗，請稍後再試。");return}await loadAdminMemberTools();loadMemberTop24()};
 $("#closeSeasonBtn").onclick=async()=>{const {data:active,error}=await db.from("seasons").select("id,name").eq("status","active").maybeSingle();if(error||!active){alert("目前沒有進行中的賽季。");return}if(!confirm("確定結束「"+active.name+"」？結束後此季排行榜會封存。"))return;const {error:updateError}=await db.from("seasons").update({status:"archived",settled_at:new Date().toISOString()}).eq("id",active.id);if(updateError){alert("結束賽季失敗。");return}await loadAdminMemberTools();loadMemberTop24()};
 $("#memberResultForm").onsubmit=async ev=>{ev.preventDefault();const form=ev.target,msg=$("#memberResultMsg"),f=new FormData(form);const {data:season,error:seasonError}=await db.from("seasons").select("id").eq("status","active").maybeSingle();if(seasonError||!season){msg.textContent="請先開啟一個賽季。";return}const {data:userData}=await db.auth.getUser();const result=await db.from("competition_results").upsert({season_id:season.id,event_id:f.get("event_id"),member_id:f.get("member_id"),placement:Number(f.get("placement")),points:Number(f.get("points")),approved_by:userData.user?.id||null,approved_at:new Date().toISOString()},{onConflict:"event_id,member_id"}).select("id").single();if(result.error){msg.textContent="成績儲存失敗，請確認是否已經登錄過。";return}const points=await db.from("member_points").upsert({season_id:season.id,event_id:f.get("event_id"),member_id:f.get("member_id"),result_id:result.data.id,points:Number(f.get("points"))},{onConflict:"result_id"});if(points.error){msg.textContent="名次已儲存，但積分同步失敗，請通知管理員檢查。";return}msg.textContent="成績與積分已儲存！";form.elements.placement.value="";form.elements.points.value="";loadMemberTop24()};
