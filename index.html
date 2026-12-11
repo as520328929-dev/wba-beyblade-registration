@@ -95,7 +95,7 @@ window.toggleEvent=async(id,status)=>{const next=status==="open"?"closed":"open"
 window.deleteEvent=async(id,name)=>{
   const confirmed=confirm("確定要刪除「"+name+"」嗎？\n\n賽事會從玩家報名頁面移除，但為保留歷史資料，不會永久刪除賽事、報名紀錄、競技成績或積分。主辦方仍可在管理端查看紀錄。");
   if(!confirmed)return;
-  const {error}=await db.from("events").update({published:false,status:"deleted"}).eq("id",id);
+  const {error}=await db.from("events").update({published:false,status:"closed"}).eq("id",id);
   if(error){alert("刪除失敗："+error.message);return}
   alert("賽事已從公開頁面移除，歷史報名、成績及積分均已保留。");
   await loadEvents();
