@@ -300,10 +300,10 @@ window.viewSignups=async(id,name)=>{
   await refreshAdminSignups();
 };
 async function refreshAdminSignups(){
-  const {data,error}=await db.from("signups").select("id,player_name,phone,team,created_at").eq("event_id",adminSignupEventId).order("created_at");
+  const {data,error}=await db.from("signups").select("id,player_name,phone,team,buy_life_reservation,created_at").eq("event_id",adminSignupEventId).order("created_at");
   if(error){$("#adminSignupsMsg").textContent="無法讀取名單，請稍後再試。";return}
   $("#adminSignupsMsg").textContent="共 "+(data||[]).length+" 位選手。點選選手右側按鈕即可取消該筆報名。";
-  $("#adminSignupsList").innerHTML=(data||[]).length?(data||[]).map((x,i)=>`<div class="row" style="align-items:center;border-bottom:1px solid #493235;padding:10px 0"><div style="flex:1;min-width:0"><b>${i+1}. ${esc(x.player_name)}</b><div class="muted" style="font-size:12px">${esc(x.phone||"未填電話")}${x.team?"｜"+esc(x.team):""}</div></div><button type="button" class="secondary" data-admin-cancel="${x.id}" style="padding:8px 10px;font-size:12px">取消報名</button></div>`).join(""):'<div class="empty">目前沒有選手報名。</div>';
+  $("#adminSignupsList").innerHTML=(data||[]).length?(data||[]).map((x,i)=>`<div class="row" style="align-items:center;border-bottom:1px solid #493235;padding:10px 0"><div style="flex:1;min-width:0"><b>${i+1}. ${esc(x.player_name)}</b><div class="muted" style="font-size:12px">${esc(x.phone||"未填電話")}${x.team?"｜"+esc(x.team):""}${x.buy_life_reservation===true?"｜買命保留位置：是，買一命":x.buy_life_reservation===false?"｜買命保留位置：否，不買命":""}</div></div><button type="button" class="secondary" data-admin-cancel="${x.id}" style="padding:8px 10px;font-size:12px">取消報名</button></div>`).join(""):'<div class="empty">目前沒有選手報名。</div>';
 }
 $("#adminSignupsList").onclick=async ev=>{
   const b=ev.target.closest("[data-admin-cancel]");
