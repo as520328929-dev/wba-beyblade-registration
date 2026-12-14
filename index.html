@@ -333,11 +333,10 @@ async function refreshAdminSignups(){
   const profileTeam=new Map(profiles.map(p=>[String(p.nickname||"").trim().toLowerCase(),p.team||""]));
   const slots=rows.reduce((n,x)=>n+(x.buy_life_reservation===true?2:1),0);
   $("#adminSignupsMsg").textContent=adminSignupMode==="cancel"?"共 "+slots+" 個參賽位置。選擇要取消的報名。":"共 "+slots+" 個參賽位置。";
-  let index=0;
   $("#adminSignupsList").innerHTML=rows.length?rows.map(x=>{
     const team=x.team||profileTeam.get(String(x.player_name||"").trim().toLowerCase())||"未加入";
     const names=[x.player_name,...(x.buy_life_reservation===true?[x.player_name+"#2"]:[])];
-    return names.map((name,slot)=>{index++;return `<div class="row" style="align-items:center;border-bottom:1px solid #493235;padding:10px 0"><div style="flex:1;min-width:0"><b>${index}. ${esc(name)}</b></div>${adminSignupMode==="cancel"?`<button type="button" class="secondary" data-admin-cancel="${x.id}" style="padding:8px 10px;font-size:12px">取消整筆報名</button>`:""}</div>`}).join("");
+    return names.map((name,slot)=>`<div class="row" style="align-items:center;border-bottom:1px solid #493235;padding:10px 0"><div style="flex:1;min-width:0"><b>${esc(name)}</b></div>${adminSignupMode==="cancel"?`<button type="button" class="secondary" data-admin-cancel="${x.id}" style="padding:8px 10px;font-size:12px">取消整筆報名</button>`:""}</div>`).join("");
   }).join(""):'<div class="empty">目前沒有選手報名。</div>';
 }
 $("#adminSignupsList").onclick=async ev=>{
