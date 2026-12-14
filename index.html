@@ -333,7 +333,7 @@ async function refreshAdminSignups(){
   $("#adminSignupsList").innerHTML=rows.length?rows.map(x=>{
     const team=x.team||profileTeam.get(String(x.player_name||"").trim().toLowerCase())||"未加入";
     const names=[x.player_name,...(x.buy_life_reservation===true?[x.player_name+"#2"]:[])];
-    return names.map((name,slot)=>{index++;return `<div class="row" style="align-items:center;border-bottom:1px solid #493235;padding:10px 0"><div style="flex:1;min-width:0"><b>${index}. ${esc(name)}</b><div class="muted" style="font-size:12px">${slot===0?esc(x.phone||"未填電話")+"｜"+esc(team)+(x.buy_life_reservation===true?"｜買命保留位置：是，買一命":x.buy_life_reservation===false?"｜買命保留位置：否，不買命":""):""}</div></div><button type="button" class="secondary" data-admin-cancel="${x.id}" style="padding:8px 10px;font-size:12px">${slot===0?"取消報名":"取消整筆"}</button></div>`}).join("");
+    return names.map((name,slot)=>{index++;return `<div class="row" style="align-items:center;border-bottom:1px solid #493235;padding:10px 0"><div style="flex:1;min-width:0"><b>${index}. ${esc(name)}</b></div><button type="button" class="secondary" data-admin-cancel="${x.id}" style="padding:8px 10px;font-size:12px">${slot===0?"取消報名":"取消整筆"}</button></div>`}).join("");
   }).join(""):'<div class="empty">目前沒有選手報名。</div>';
 }
 $("#adminSignupsList").onclick=async ev=>{
