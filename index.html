@@ -165,7 +165,7 @@ async function loadEvents(){
  if(error){box.innerHTML='<div class="empty">賽事暫時無法載入，請稍後再試。</div>';return}
  const all=data||[];const today=new Date();today.setHours(0,0,0,0);const todayIso=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
  currentEvents=all;
- const shown=all.filter(e=>eventListMode==="past"?(e.event_date&&e.event_date<todayIso):((!e.event_date||e.event_date>=todayIso)&&e.published===true&&e.archived_at==null));
+ const shown=all.filter(e=>eventListMode==="past"?(!!e.archived_at||(e.event_date&&e.event_date<todayIso)):((!e.event_date||e.event_date>=todayIso)&&e.published===true&&e.archived_at==null));
  if(!shown.length){box.innerHTML=eventListMode==="past"?'<div class="empty">目前沒有歷史賽事。</div>':'<div class="empty">目前沒有即將舉辦的賽事。</div>';return}
  const now=new Date(),tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);
  const key=d=>{const x=new Date(d+"T00:00:00");return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
@@ -381,7 +381,18 @@ $("#memberAdjustmentForm").onsubmit=async ev=>{
 };
 $("#createSeasonBtn").onclick=async()=>{const input=$("#seasonNumberInput"),name=String(input?.value||"").trim();if(!name){alert("請輸入賽季名稱。");input?.focus();return}const {data:existing,error:checkError}=await db.from("seasons").select("id,name").eq("name",name).maybeSingle();if(checkError){alert("無法確認賽季名稱是否重複。");return}if(existing){alert("「"+name+"」已經存在，請設定其他名稱。");return}if(!confirm("確定開啟「"+name+"」？本季期間為 30 天。"))return;const result=await db.from("seasons").insert({name,starts_at:new Date().toISOString(),status:"active"});if(result.error){alert(result.error.code==="23505"?"目前已有進行中的賽季。":"建立賽季失敗，請稍後再試。");return}input.value="";await loadAdminMemberTools();loadMemberTop24()};
 $("#closeSeasonBtn").onclick=async()=>{const {data:active,error}=await db.from("seasons").select("id,name").eq("status","active").maybeSingle();if(error||!active){alert("目前沒有進行中的賽季。");return}if(!confirm("確定結束「"+active.name+"」？結束後此季排行榜會封存。"))return;const {error:updateError}=await db.from("seasons").update({status:"archived",settled_at:new Date().toISOString()}).eq("id",active.id);if(updateError){alert("結束賽季失敗。");return}await loadAdminMemberTools();loadMemberTop24()};
-$("#memberResultForm").onsubmit=async ev=>{ev.preventDefault();const form=ev.target,msg=$("#memberResultMsg"),f=new FormData(form);const {data:season,error:seasonError}=await db.from("seasons").select("id").eq("status","active").maybeSingle();if(seasonError||!season){msg.textContent="請先開啟一個賽季。";return}const {data:userData}=await db.auth.getUser();const result=await db.from("competition_results").upsert({season_id:season.id,event_id:f.get("event_id"),member_id:f.get("member_id"),placement:Number(f.get("placement")),points:Number(f.get("points")),approved_by:userData.user?.id||null,approved_at:new Date().toISOString()},{onConflict:"event_id,member_id"}).select("id").single();if(result.error){msg.textContent="成績儲存失敗，請確認是否已經登錄過。";return}const points=await db.from("member_points").upsert({season_id:season.id,event_id:f.get("event_id"),member_id:f.get("member_id"),result_id:result.data.id,points:Number(f.get("points"))},{onConflict:"result_id"});if(points.error){msg.textContent="名次已儲存，但積分同步失敗，請通知管理員檢查。";return}msg.textContent="成績與積分已儲存！";form.elements.placement.value="";form.elements.points.value="";loadMemberTop24()};
+$("#memberResultForm").onsubmit=async ev=>{ev.preventDefault();const form=ev.target,msg=$("#memberResultMsg"),f=new FormData(form);const {data:season,error:seasonError}=await db.from("seasons").select("id").eq("status","active").maybeSingle();if(seasonError||!season){msg.textContent="請先開啟一個賽季。";return}const {data:userData}=await db.auth.getUser();const result=await db.from("competition_results").upsert({season_id:season.id,event_id:f.get("event_id"),member_id:f.get("member_id"),placement:Number(f.get("placement")),points:Number(f.get("points")),approved_by:userData.user?.id||null,approved_at:new Date().toISOString()},{onConflict:"event_id,member_id"}).select("id").single();if(result.error){msg.textContent="成績儲存失敗，請確認是否已經登錄過。";return}const points=await db.from("member_points").upsert({season_id:season.id,event_id:f.get("event_id"),member_id:f.get("member_id"),result_id:result.data.id,points:Number(f.get("points"))},{onConflict:"result_id"});if(points.error){msg.textContent="名次已儲存，但積分同步失敗，請通知管理員檢查。";return}msg.textContent="成績與積分已儲存！";
+ const eventId=f.get("event_id");
+ const {data:topResults,error:topError}=await db.from("competition_results").select("placement").eq("event_id",eventId).in("placement",[1,2,3,4]);
+ if(topError){msg.textContent+="（前四名確認失敗，賽事尚未自動封存）";return}
+ const completedPlaces=new Set((topResults||[]).map(x=>Number(x.placement)));
+ if([1,2,3,4].every(place=>completedPlaces.has(place))){
+  const {error:archiveError}=await db.from("events").update({archived_at:new Date().toISOString(),published:false,status:"closed"}).eq("id",eventId).is("archived_at",null);
+  if(archiveError){msg.textContent+="（前四名已完成，但自動移入歷史賽事失敗，請稍後由主辦後台處理）"}
+  else{msg.textContent="成績與積分已儲存！第 1～4 名皆已完成，賽事已自動移入歷史賽事。";await loadEvents();await loadAdminEvents();await loadAdminMemberTools()}
+ }
+ form.elements.placement.value="";form.elements.points.value="";await loadMemberTop24()
+};
 
 let currentAdminEvents=[];
 async function refreshEventPlaceMemory(){
