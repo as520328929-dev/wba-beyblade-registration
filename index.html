@@ -161,11 +161,11 @@ $("#pastEventsBtn").onclick=()=>setEventListMode("past");
 async function loadEvents(){
  try{
  const box=$("#events");box.innerHTML='<div class="empty">賽事載入中…</div>';
- const {data,error}=await db.from("events").select("*").eq("published",true).is("archived_at",null).order("event_date",{ascending:true});
+ const {data,error}=await db.from("events").select("*").order("event_date",{ascending:true});
  if(error){box.innerHTML='<div class="empty">賽事暫時無法載入，請稍後再試。</div>';return}
  const all=data||[];const today=new Date();today.setHours(0,0,0,0);const todayIso=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
  currentEvents=all;
- const shown=all.filter(e=>eventListMode==="past"?(e.event_date&&e.event_date<todayIso):(!e.event_date||e.event_date>=todayIso));
+ const shown=all.filter(e=>eventListMode==="past"?(e.event_date&&e.event_date<todayIso):((!e.event_date||e.event_date>=todayIso)&&e.published===true&&e.archived_at==null));
  if(!shown.length){box.innerHTML=eventListMode==="past"?'<div class="empty">目前沒有歷史賽事。</div>':'<div class="empty">目前沒有即將舉辦的賽事。</div>';return}
  const now=new Date(),tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);
  const key=d=>{const x=new Date(d+"T00:00:00");return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
