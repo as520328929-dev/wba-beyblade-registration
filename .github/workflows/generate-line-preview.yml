@@ -35,10 +35,6 @@ jobs:
           PY
       - name: Commit generated preview
         run: |
-          if git diff --quiet -- line-preview.jpg; then
-            echo "Preview image is already current."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add line-preview.jpg
