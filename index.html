@@ -441,12 +441,15 @@ async function refreshAdminSignups(){
   }
   const profileTeam=new Map(profiles.map(p=>[String(p.nickname||"").trim().toLowerCase(),p.team||""]));
   const slots=rows.reduce((n,x)=>n+(x.buy_life_reservation===true?2:1),0);
-  $("#adminSignupsMsg").textContent=adminSignupMode==="cancel"?"共 "+slots+" 個參賽位置。選擇要取消的報名。":"共 "+slots+" 個參賽位置。";
-  $("#adminSignupsList").innerHTML=rows.length?rows.map(x=>{
+  $("#adminSignupsMsg").textContent="共 "+slots+" 個參賽位置。";
+  const confirmed=rows.filter(x=>x.signup_status!=="waitlist");
+  const waitlist=rows.filter(x=>x.signup_status==="waitlist");
+  const renderAdminGroup=(title,list,color)=>'<section style="margin:14px 0"><h3 style="margin:8px 0;padding:10px 12px;border-left:4px solid '+color+';background:#211719;border-radius:6px">'+title+'（'+list.reduce((n,x)=>n+(x.buy_life_reservation===true?2:1),0)+'個位置）</h3>'+(list.length?list.map(x=>{
     const team=x.team||profileTeam.get(String(x.player_name||"").trim().toLowerCase())||"未加入";
     const names=[x.player_name,...(x.buy_life_reservation===true?[x.player_name+"#2"]:[])];
-    return names.map((name,slot)=>`<div class="row" style="align-items:center;border-bottom:1px solid #493235;padding:10px 0"><div style="flex:1;min-width:0"><b>${esc(name)}</b> <small class="pill" style="margin-left:6px">${x.signup_status==="waitlist"?"候補":"正取"}</small></div>${adminSignupMode==="cancel"?`<button type="button" class="secondary" data-admin-cancel="${x.id}" style="padding:8px 10px;font-size:12px">取消整筆報名</button>`:""}</div>`).join("");
-  }).join(""):'<div class="empty">目前沒有選手報名。</div>';
+    return '<div style="border-bottom:1px solid #493235;padding:10px 0"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">'+esc(names.join("、"))+'</b>'+(adminSignupMode==="cancel"?'<button type="button" class="secondary" data-admin-cancel="'+x.id+'" style="padding:8px 10px;font-size:12px">取消整筆報名</button>':'')+'</div><small style="color:#c9b8b8">戰隊：'+esc(team)+'</small></div>';
+  }).join(""):'<p class="muted">目前沒有選手。</p>')+'</section>';
+  $("#adminSignupsList").innerHTML=renderAdminGroup("正取選手",confirmed,"#d5b77b")+renderAdminGroup("候補選手",waitlist,"#e35b64");
 }
 $("#adminSignupsList").onclick=async ev=>{
   const b=ev.target.closest("[data-admin-cancel]");
