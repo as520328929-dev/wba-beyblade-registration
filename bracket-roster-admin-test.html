@@ -49,7 +49,9 @@ button{border:0;border-radius:10px;padding:11px 14px;font-weight:750;cursor:poin
 <script>
 const names=Array.from({length:128},(_,i)=>'測試選手 '+String(i+1).padStart(3,'0'));
 let players=names.map((name,i)=>({id:i+1,name,active:i<24}));
-const $=id=>document.getElementById(id);\nfor(let n=2;n<=128;n++)$('playerLimit').add(new Option(n+' 人',String(n)));$('playerLimit').value='24';\n$('playerLimit').addEventListener('change',()=>{const n=Number($('playerLimit').value);players.forEach((p,i)=>p.active=i<n);render();$('byeInfo').textContent='設定 '+n+' 人：預計首輪輪空 '+(2**Math.ceil(Math.log2(n))-n)+' 人，系統自動安排對戰輪次。';});
+const $=id=>document.getElementById(id);
+for(let n=2;n<=128;n++)$('playerLimit').add(new Option(n+' 人',String(n)));$('playerLimit').value='24';
+$('playerLimit').addEventListener('change',()=>{const n=Number($('playerLimit').value);players.forEach((p,i)=>p.active=i<n);render();$('byeInfo').textContent='設定 '+n+' 人：預計首輪輪空 '+(2**Math.ceil(Math.log2(n))-n)+' 人，系統自動安排對戰輪次。';});
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function render(){
  $('players').innerHTML=players.map(p=>'<div class="player"><input type="checkbox" data-check="'+p.id+'" '+(p.active?'checked':'')+' aria-label="選擇 '+esc(p.name)+'"><input type="text" data-name="'+p.id+'" value="'+esc(p.name)+'" aria-label="選手暱稱"><button class="remove" data-remove="'+p.id+'" aria-label="移除選手">✕</button></div>').join('');
@@ -61,7 +63,8 @@ $('players').addEventListener('input',e=>{const id=Number(e.target.dataset.name)
 $('players').addEventListener('change',e=>{const id=Number(e.target.dataset.check);if(id){players.find(p=>p.id===id).active=e.target.checked;counts();}});
 $('players').addEventListener('click',e=>{const id=Number(e.target.dataset.remove);if(id){players=players.filter(p=>p.id!==id);render();}});
 function counts(){$('selectedCount').textContent=players.filter(p=>p.active).length;$('totalCount').textContent=players.length;$('emptyCount').textContent=players.filter(p=>!p.name.trim()).length;}
-function parseBulk(){return $('bulkNames').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);}
+function parseBulk(){return $('bulkNames').value.split(/\r?
+/).map(x=>x.trim()).filter(Boolean);}
 $('pasteNames').onclick=()=>{const arr=parseBulk();if(arr.length<2||arr.length>128){$('status').textContent='請貼上 2～128 位選手暱稱，目前 '+arr.length+' 位。';return;}players=arr.map((name,i)=>({id:i+1,name,active:true}));$('playerLimit').value=String(arr.length);render();$('status').textContent='已匯入 '+arr.length+' 位選手。';};
 $('appendNames').onclick=()=>{const arr=parseBulk();if(!arr.length){$('status').textContent='請先貼上選手暱稱。';return;}if(players.length+arr.length>128){$('status').textContent='追加後超過 128 人上限。';return;}let id=Math.max(0,...players.map(p=>p.id))+1;arr.forEach(name=>players.push({id:id++,name,active:true}));$('playerLimit').value=String(players.filter(p=>p.active).length);render();$('status').textContent='已追加 '+arr.length+' 位選手。';};
 $('load').onclick=()=>{const target=Number($('playerLimit').value);players=names.map((name,i)=>({id:i+1,name,active:i<target}));render();$('status').textContent='已載入 128 位虛擬測試選手，依目前設定先勾選 '+target+' 位。';};
