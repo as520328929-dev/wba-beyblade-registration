@@ -9,7 +9,7 @@ else{
 const players=data.players.map((name,i)=>({id:i+1,name}));const n=players.length;const size=2**Math.ceil(Math.log2(n));const byeCount=size-n;const roundCount=Math.log2(size);const rounds=[];const winners={},losers={};
 $('title').textContent=data.event+'｜對戰表';$('n').textContent=n;$('bye').textContent=byeCount;
 let first=[];for(let i=0;i<byeCount;i++)first.push({a:players[i],b:null});let rest=players.slice(byeCount);for(let i=0;i<rest.length;i+=2)first.push({a:rest[i],b:rest[i+1]||null});
-rounds.push({name:'首輪',matches:first});
+rounds.push({name:'首輪',matches:first});first.forEach((m,i)=>{if(m.a&&!m.b)winners['0-'+i]=m.a;});
 for(let r=1;r<roundCount;r++){const count=size/2**(r+1);rounds.push({name:r===roundCount-1?'冠軍賽':(size/2**r)+' 強',matches:Array.from({length:count},()=>({a:null,b:null}))});}
 function pairAt(r,i){if(r===0)return rounds[0].matches[i];return {a:winners[(r-1)+'-'+(i*2)]||null,b:winners[(r-1)+'-'+(i*2+1)]||null};}
 function winnerAt(r,i){const p=pairAt(r,i);if(p.a&&!p.b)return p.a;return winners[r+'-'+i]||null;}
