@@ -18,8 +18,8 @@ main{max-width:1000px;margin:auto;padding:16px}.notice{border:1px solid #704147;
 <body>
 <header><div class="brand">WBA · BIRD BEYBLADE ASSOCIATION</div><h1>野鳥盃｜24人單淘汰對戰表</h1><div class="sub">測試專用・虛擬選手・不影響正式賽事</div></header>
 <main>
-<div class="notice">首輪 16 位選手進行 8 場對戰，另外 8 位輪空直接晉級 16 強。點擊勝方即可自動帶入下一輪；此頁資料僅保存在目前瀏覽器畫面，不會寫入會員或報名資料庫。</div>
-<div class="stats"><div class="stat"><b>24</b><span>參賽選手</span></div><div class="stat"><b>8</b><span>首輪輪空</span></div><div class="stat"><b>23</b><span>總對戰場次</span></div></div>
+<div class="notice">首輪 16 位選手進行 8 場對戰，另外 8 位輪空直接晉級 16 強。四強落敗的兩位選手將進行季軍／殿軍賽。點擊勝方即可自動帶入下一輪；此頁資料僅保存在目前瀏覽器畫面，不會寫入會員或報名資料庫。</div>
+<div class="stats"><div class="stat"><b>24</b><span>參賽選手</span></div><div class="stat"><b>8</b><span>首輪輪空</span></div><div class="stat"><b>24</b><span>總對戰場次（含季殿賽）</span></div></div>
 <div class="toolbar"><button class="active" data-tab="all">完整對戰表</button><button data-tab="first">首輪 24進16</button><button data-tab="later">後續晉級</button><button class="reset" id="reset">重設測試比分</button></div>
 <div id="bracket"></div><div id="champion"></div>
 <p class="hint">操作方式：主辦方／裁判測試時，點選每場獲勝選手。若更改前一輪勝方，後續輪次會自動清除並重新計算。</p>
@@ -28,15 +28,15 @@ main{max-width:1000px;margin:auto;padding:16px}.notice{border:1px solid #704147;
 const names=Array.from({length:24},(_,i)=>({id:i+1,name:'測試選手 '+String(i+1).padStart(2,'0')}));
 const bye=names.slice(16);
 const first=Array.from({length:8},(_,i)=>[names[i*2],names[i*2+1]]);
-let winners={};
-const rounds=[{key:'r1',title:'第一輪｜24進16',pairs:first},{key:'r2',title:'第二輪｜16強',count:8},{key:'r3',title:'第三輪｜8強',count:4},{key:'r4',title:'第四輪｜4強',count:2},{key:'r5',title:'冠軍賽',count:1}];
-function getPairs(idx){if(idx===0)return first;if(idx===1)return [...Array.from({length:8},(_,i)=>[winners['r1-'+i]||null,bye[i]] )];const prev=rounds[idx-1];return Array.from({length:rounds[idx].count},(_,i)=>[winners[prev.key+'-'+(i*2)]||null,winners[prev.key+'-'+(i*2+1)]||null]);}
-function pick(key,idx,player){if(!player)return;winners[key+'-'+idx]=player;const ri=rounds.findIndex(r=>r.key===key);for(let j=ri+1;j<rounds.length;j++)for(let k=0;k<rounds[j].count;k++)delete winners[rounds[j].key+'-'+k];render();}
+let winners={},losers={};
+const rounds=[{key:'r1',title:'第一輪｜24進16',pairs:first},{key:'r2',title:'第二輪｜16強',count:8},{key:'r3',title:'第三輪｜8強',count:4},{key:'r4',title:'第四輪｜4強',count:2},{key:'r5',title:'季殿賽｜爭奪季軍',count:1},{key:'r6',title:'冠軍賽｜冠亞軍',count:1}];
+function getPairs(idx){if(idx===0)return first;if(idx===1)return [...Array.from({length:8},(_,i)=>[winners['r1-'+i]||null,bye[i]] )];if(idx===4)return [[losers['r4-0']||null,losers['r4-1']||null]];if(idx===5)return [[winners['r4-0']||null,winners['r4-1']||null]];const prev=rounds[idx-1];return Array.from({length:rounds[idx].count},(_,i)=>[winners[prev.key+'-'+(i*2)]||null,winners[prev.key+'-'+(i*2+1)]||null]);}
+function pick(key,idx,player){if(!player)return;const ri=rounds.findIndex(r=>r.key===key),pair=getPairs(ri)[idx];winners[key+'-'+idx]=player;if(key==='r4')losers['r4-'+idx]=pair.find(p=>p&&p.id!==player.id)||null;for(let j=ri+1;j<rounds.length;j++)for(let k=0;k<rounds[j].count;k++)delete winners[rounds[j].key+'-'+k];if(key==='r4')for(let k=0;k<2;k++)delete winners['r5-'+k];if(ri<4)for(let k=0;k<2;k++)delete losers['r4-'+k];render();}
 function card(key,i,pair){const win=winners[key+'-'+i];return '<div class="match"><div class="match-head"><span>第 '+(i+1)+' 場</span><span>'+(win?'已完成':'待比賽')+'</span></div>'+pair.map((p,j)=>'<div class="player '+(win&&p&&win.id===p.id?'selected':'')+'"><span class="seed">'+(p?'#'+p.id:'—')+'</span><button '+(!p?'disabled':'')+' data-pick="'+key+'" data-index="'+i+'" data-side="'+j+'">'+(p?p.name:'等待上一輪勝方')+'</button>'+(win&&p&&win.id===p.id?'<span>✓</span>':'')+'</div>').join('')+'</div>';}
 function render(){const tab=document.querySelector('.toolbar button.active').dataset.tab;const root=document.getElementById('bracket');root.innerHTML=rounds.map((r,idx)=>{if(tab==='first'&&idx!==0)return '';if(tab==='later'&&idx===0)return '';const pairs=getPairs(idx);return '<section class="round"><h2>'+r.title+'</h2>'+(idx===0?'<div class="hint">首輪輪空：'+bye.map(p=>p.name).join('、')+'</div>':'')+'<div class="matches">'+pairs.map((p,i)=>card(r.key,i,p)).join('')+'</div></section>';}).join('');
 root.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{const idx=Number(b.dataset.index),side=Number(b.dataset.side),pair=getPairs(rounds.findIndex(r=>r.key===b.dataset.pick));pick(b.dataset.pick,idx,pair[idx][side]);}));
-const champ=winners['r5-0'];document.getElementById('champion').innerHTML=champ?'<div class="champion"><div class="cup">🏆</div><div>本次測試冠軍</div><strong>'+champ.name+'</strong></div>':'<div class="champion"><div class="cup">🏆</div><div>冠軍尚未產生</div><strong>等待冠軍賽完成</strong></div>';
+const champ=winners['r6-0'],third=winners['r5-0'],fourth=losers['r5-0'];document.getElementById('champion').innerHTML=(champ?'<div class="champion"><div class="cup">🏆</div><div>本次測試冠軍</div><strong>'+champ.name+'</strong></div>':'<div class="champion"><div class="cup">🏆</div><div>冠軍尚未產生</div><strong>等待冠軍賽完成</strong></div>')+(third?'<div class="champion"><div class="cup">🥉</div><div>季軍</div><strong>'+third.name+'</strong><div class="hint">殿軍：'+(fourth?fourth.name:'待定')+'</div></div>':'');
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render();}));
-document.getElementById('reset').addEventListener('click',()=>{winners={};render();});render();
+document.getElementById('reset').addEventListener('click',()=>{winners={};losers={};render();});render();
 </script></body></html>
