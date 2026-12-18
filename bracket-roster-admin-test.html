@@ -27,6 +27,13 @@ button{border:0;border-radius:10px;padding:11px 14px;font-weight:750;cursor:poin
 <p class="note">目前「載入測試報名名單」會帶入最多 128 位虛擬選手，並非正式網站的真實報名資料。可自行修改暱稱、取消勾選或新增選手。</p>
 </section>
 <section class="panel">
+<div class="headrow"><h2>快速貼上選手名單</h2><span class="hint">一行一位選手</span></div>
+<label for="bulkNames">從表格、LINE 或記事本複製暱稱，貼在這裡</label>
+<textarea id="bulkNames" rows="6" placeholder="選手暱稱 1&#10;選手暱稱 2&#10;選手暱稱 3" style="width:100%;resize:vertical;background:#120f12;color:#fff;border:1px solid #65424b;border-radius:9px;padding:12px;font:inherit"></textarea>
+<div class="toolbar"><button class="ghost" id="pasteNames">匯入貼上的名單</button><button class="ghost" id="appendNames">追加到現有名單</button></div>
+<p class="note">系統會自動去除空白行；匯入名單會取代目前名單，追加則保留原有選手。</p>
+</section>
+<section class="panel">
 <div class="headrow"><h2>參賽選手名單</h2><span class="hint">勾選＝列入本場對戰</span></div>
 <div class="toolbar"><button class="gold" id="add">＋ 手動新增選手</button><button class="danger" id="clear">清空名單</button></div>
 <div class="list" id="players"></div><div class="status" id="status" aria-live="polite"></div>
@@ -54,6 +61,9 @@ $('players').addEventListener('input',e=>{const id=Number(e.target.dataset.name)
 $('players').addEventListener('change',e=>{const id=Number(e.target.dataset.check);if(id){players.find(p=>p.id===id).active=e.target.checked;counts();}});
 $('players').addEventListener('click',e=>{const id=Number(e.target.dataset.remove);if(id){players=players.filter(p=>p.id!==id);render();}});
 function counts(){$('selectedCount').textContent=players.filter(p=>p.active).length;$('totalCount').textContent=players.length;$('emptyCount').textContent=players.filter(p=>!p.name.trim()).length;}
+function parseBulk(){return $('bulkNames').value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);}
+$('pasteNames').onclick=()=>{const arr=parseBulk();if(arr.length<2||arr.length>128){$('status').textContent='請貼上 2～128 位選手暱稱，目前 '+arr.length+' 位。';return;}players=arr.map((name,i)=>({id:i+1,name,active:true}));$('playerLimit').value=String(arr.length);render();$('status').textContent='已匯入 '+arr.length+' 位選手。';};
+$('appendNames').onclick=()=>{const arr=parseBulk();if(!arr.length){$('status').textContent='請先貼上選手暱稱。';return;}if(players.length+arr.length>128){$('status').textContent='追加後超過 128 人上限。';return;}let id=Math.max(0,...players.map(p=>p.id))+1;arr.forEach(name=>players.push({id:id++,name,active:true}));$('playerLimit').value=String(players.filter(p=>p.active).length);render();$('status').textContent='已追加 '+arr.length+' 位選手。';};
 $('load').onclick=()=>{const target=Number($('playerLimit').value);players=names.map((name,i)=>({id:i+1,name,active:i<target}));render();$('status').textContent='已載入 128 位虛擬測試選手，依目前設定先勾選 '+target+' 位。';};
 $('all').onclick=()=>{players.forEach(p=>p.active=true);render();};
 $('none').onclick=()=>{players.forEach(p=>p.active=false);render();};
