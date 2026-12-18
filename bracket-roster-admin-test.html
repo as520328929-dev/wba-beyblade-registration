@@ -19,10 +19,10 @@ button{border:0;border-radius:10px;padding:11px 14px;font-weight:750;cursor:poin
 </style></head>
 <body><main class="wrap">
 <div class="top"><div class="brand">WBA · BIRD BEYBLADE ASSOCIATION</div><div class="tag">測試版｜不連接正式資料</div></div>
-<h1>對戰名單管理</h1><div class="sub">主辦方／裁判端　・　建立 24 人單淘汰賽名單</div>
+<h1>對戰名單管理</h1><div class="sub">主辦方／裁判端　・　人數自選單淘汰賽名單</div>
 <section class="panel">
-<div class="row stack"><div><label for="event">選擇賽事場次</label><select id="event"><option>野鳥盃｜測試場次 A</option><option>野鳥盃｜測試場次 B</option><option>自訂測試賽事</option></select></div><div><label for="format">比賽制度</label><select id="format"><option>24 人單淘汰＋季殿賽</option></select></div></div>
-<div class="stats"><div class="stat"><b id="selectedCount">24</b><span>已選參賽選手</span></div><div class="stat"><b id="totalCount">24</b><span>名單總人數</span></div><div class="stat"><b id="emptyCount">0</b><span>尚未填寫暱稱</span></div></div>
+<div class="row stack"><div><label for="event">選擇賽事場次</label><select id="event"><option>野鳥盃｜測試場次 A</option><option>野鳥盃｜測試場次 B</option><option>自訂測試賽事</option></select></div><div><label for="format">比賽制度</label><select id="format"><option value="single">單淘汰＋季殿賽</option></select></div><div><label for="playerLimit">本場參賽人數</label><select id="playerLimit"></select></div></div>
+<div class="stats"><div class="stat"><b id="selectedCount">24</b><span>已選參賽選手</span></div><div class="stat"><b id="totalCount">24</b><span>名單總人數</span></div><div class="stat"><b id="emptyCount">0</b><span>尚未填寫暱稱</span></div></div><p class="note" id="byeInfo">系統會依選擇人數自動計算首輪輪空名額。</p>
 <div class="toolbar"><button class="ghost" id="load">載入測試報名名單</button><button class="ghost" id="all">全選</button><button class="ghost" id="none">全不選</button></div>
 <p class="note">目前「載入測試報名名單」會帶入 24 位虛擬選手，並非正式網站的真實報名資料。可自行修改暱稱、取消勾選或新增選手。</p>
 </section>
@@ -33,16 +33,16 @@ button{border:0;border-radius:10px;padding:11px 14px;font-weight:750;cursor:poin
 </section>
 <section class="panel">
 <div class="headrow"><h2>產生對戰表前確認</h2><span class="tag">24 人制</span></div>
-<p class="note">24 人賽制會安排 8 位選手首輪輪空，其餘 16 位進行首輪對戰。後續依序進入 16 強、8 強、4 強、季殿賽及冠軍賽。</p>
+<p class="note">可自行選擇本場參賽人數。系統會依人數自動安排輪空名額，並產生對應輪次、冠軍賽及季殿賽。</p>
 <div class="toolbar"><button class="primary" id="generate">確認名單並產生對戰表</button></div>
-<div class="hint">產生前會檢查：選手暱稱不可空白、不可重複，參賽人數需為 24 人。</div>
+<div class="hint">產生前會檢查：選手暱稱不可空白、不可重複，且勾選人數必須符合上方設定。</div>
 </section>
 </main>
-<div class="modal" id="modal"><div class="dialog"><h2>名單確認完成</h2><p id="resultText"></p><p class="note">這是前端展示流程，名單尚未寫入資料庫。對戰表頁面可另行開啟查看。</p><div class="toolbar"><button class="primary" id="openBracket">查看 24 人對戰表</button><button class="ghost" id="close">返回名單</button></div></div></div>
+<div class="modal" id="modal"><div class="dialog"><h2>名單確認完成</h2><p id="resultText"></p><p class="note">這是前端展示流程，名單僅暫存在此瀏覽器分頁，沒有寫入正式資料庫。</p><div class="toolbar"><button class="primary" id="openBracket">查看對戰表</button><button class="ghost" id="close">返回名單</button></div></div></div>
 <script>
 const names=Array.from({length:24},(_,i)=>'測試選手 '+String(i+1).padStart(2,'0'));
 let players=names.map((name,i)=>({id:i+1,name,active:true}));
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);\nfor(let n=2;n<=64;n++)$('playerLimit').add(new Option(n+' 人',String(n)));$('playerLimit').value='24';\n$('playerLimit').addEventListener('change',()=>{const n=Number($('playerLimit').value);$('byeInfo').textContent='設定 '+n+' 人：預計首輪輪空 '+(2**Math.ceil(Math.log2(n))-n)+' 人，系統自動安排對戰輪次。';});
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function render(){
  $('players').innerHTML=players.map(p=>'<div class="player"><input type="checkbox" data-check="'+p.id+'" '+(p.active?'checked':'')+' aria-label="選擇 '+esc(p.name)+'"><input type="text" data-name="'+p.id+'" value="'+esc(p.name)+'" aria-label="選手暱稱"><button class="remove" data-remove="'+p.id+'" aria-label="移除選手">✕</button></div>').join('');
@@ -59,8 +59,8 @@ $('all').onclick=()=>{players.forEach(p=>p.active=true);render();};
 $('none').onclick=()=>{players.forEach(p=>p.active=false);render();};
 $('add').onclick=()=>{const id=Math.max(0,...players.map(p=>p.id))+1;players.push({id,name:'',active:true});render();const el=document.querySelector('[data-name="'+id+'"]');if(el)el.focus();};
 $('clear').onclick=()=>{if(confirm('確定清空目前測試名單？')){players=[];render();$('status').textContent='名單已清空（僅此測試頁面）。';}};
-$('generate').onclick=()=>{const chosen=players.filter(p=>p.active);const clean=chosen.map(p=>p.name.trim());if(chosen.length!==24){$('status').textContent='目前選取 '+chosen.length+' 人，24 人賽制必須剛好選取 24 人。';return;}if(clean.some(n=>!n)){$('status').textContent='請先補齊所有參賽選手暱稱。';return;}if(new Set(clean).size!==clean.length){$('status').textContent='發現重複暱稱，請先修改成不重複的名稱。';return;}$('resultText').textContent='已確認 '+chosen.length+' 位選手，賽事：'+$('event').value+'。';$('modal').classList.add('show');};
+$('generate').onclick=()=>{const chosen=players.filter(p=>p.active);const clean=chosen.map(p=>p.name.trim());const target=Number($('playerLimit').value);if(chosen.length!==target){$('status').textContent='目前勾選 '+chosen.length+' 人，請調整至設定的 '+target+' 人。';return;}if(clean.some(n=>!n)){$('status').textContent='請先補齊所有參賽選手暱稱。';return;}if(new Set(clean).size!==clean.length){$('status').textContent='發現重複暱稱，請先修改成不重複的名稱。';return;}try{sessionStorage.setItem('wba_test_roster',JSON.stringify({event:$('event').value,players:clean}));}catch(e){$('status').textContent='瀏覽器暫存失敗，請重新整理後再試。';return;}$('resultText').textContent='已確認 '+chosen.length+' 位選手，賽事：'+$('event').value+'。';$('modal').classList.add('show');};
 $('close').onclick=()=>$('modal').classList.remove('show');
-$('openBracket').onclick=()=>{window.location.href='bracket-24-test.html';};
+$('openBracket').onclick=()=>{window.location.href='bracket-dynamic-test.html';};
 render();
 </script></body></html>
