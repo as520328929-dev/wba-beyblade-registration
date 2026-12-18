@@ -6,28 +6,31 @@
 const $=id=>document.getElementById(id);let data;try{data=JSON.parse(sessionStorage.getItem('wba_test_roster')||'null')}catch(e){}
 if(!data||!Array.isArray(data.players)||data.players.length<2){$('bracket').innerHTML='<div class="empty">尚未收到名單。請先回到「對戰名單管理」選擇人數並產生對戰表。</div>';$('back').onclick=()=>location.href='bracket-roster-admin-test.html';}
 else{
-const players=data.players.map((name,i)=>({id:i+1,name}));const n=players.length;const size=2**Math.ceil(Math.log2(n));const byeCount=size-n;const roundCount=Math.log2(size);const rounds=[];const winners={};const losers={};
+const players=data.players.map((name,i)=>({id:i+1,name}));const n=players.length;const size=2**Math.ceil(Math.log2(n));const byeCount=size-n;const roundCount=Math.log2(size);const rounds=[];const winners={},losers={};
 $('title').textContent=data.event+'｜對戰表';$('n').textContent=n;$('bye').textContent=byeCount;
 let first=[];for(let i=0;i<byeCount;i++)first.push({a:players[i],b:null});let rest=players.slice(byeCount);for(let i=0;i<rest.length;i+=2)first.push({a:rest[i],b:rest[i+1]||null});
 rounds.push({name:'首輪',matches:first});
 for(let r=1;r<roundCount;r++){const count=size/2**(r+1);rounds.push({name:r===roundCount-1?'冠軍賽':(size/2**r)+' 強',matches:Array.from({length:count},()=>({a:null,b:null}))});}
-function pairAt(r,i){if(r===0)return rounds[0].matches[i];const prev=rounds[r-1].matches;return {a:winners[(r-1)+'-'+(i*2)]||null,b:winners[(r-1)+'-'+(i*2+1)]||null};}
-function getWinner(r,i){const p=pairAt(r,i);if(p.a&&!p.b)return p.a;return winners[r+'-'+i]||null;}
-function refresh(){
+function pairAt(r,i){if(r===0)return rounds[0].matches[i];return {a:winners[(r-1)+'-'+(i*2)]||null,b:winners[(r-1)+'-'+(i*2+1)]||null};}
+function winnerAt(r,i){const p=pairAt(r,i);if(p.a&&!p.b)return p.a;return winners[r+'-'+i]||null;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function bronzeHtml(){if(n<4)return '';const sr=rounds.length-2,a=losers['semi-0'],b=losers['semi-1'];if(sr<0||!a||!b)return '<section class="round" style="margin:12px 0;width:100%;max-width:460px"><h2>季殿賽</h2><div class="muted">兩場準決賽完成後，敗方將自動進入季殿賽。</div></section>';const w=winners['bronze-0'];return '<section class="round" style="margin:12px 0;width:100%;max-width:460px"><h2>季殿賽</h2><div class="match"><small>季軍／殿軍決定戰</small>'+[a,b].map((p,i)=>'<button class="player '+(w&&w.id===p.id?'won':'')+'" data-bronze="'+i+'">'+esc(p.name)+(w&&w.id===p.id?'<em>季軍</em>':'')+'</button>').join('')+'</div></section>';}
+function render(){
 for(let r=1;r<rounds.length;r++)rounds[r].matches=rounds[r].matches.map((_,i)=>pairAt(r,i));
-let total=rounds.reduce((s,r)=>s+r.matches.length,0)+(n>=4?1:0);$('matches').textContent=total;
-$('bracket').innerHTML='<div class="rounds">'+rounds.map((round,r)=>'<section class="round"><h2>'+round.name+'</h2>'+round.matches.map((_,i)=>{const p=pairAt(r,i),w=getWinner(r,i),bye=p.a&&!p.b;return '<div class="match"><small>第 '+(i+1)+' 場'+(bye?'・輪空晉級':'')+'</small>'+[p.a,p.b].map((pl,j)=>'<button class="player '+(w&&pl&&w.id===pl.id?'won':'')+'" data-r="'+r+'" data-i="'+i+'" data-side="'+j+'" '+(!pl||bye?'disabled':'')+'>'+ (pl?escapeHtml(pl.name):'待定')+(w&&pl&&w.id===pl.id?'<em>勝</em>':'')+'</button>').join('')+'</div>';}).join('')+'</section>').join('')+'</div>';
-const finalR=rounds.length-1,semR=rounds.length-2,champ=getWinner(finalR,0),semiA=getWinner(semR,0),semiB=getWinner(semR,1);$('champ').textContent=champ?champ.name:'待定';$('runner').textContent=champ?pairAt(finalR,0).a&&pairAt(finalR,0).b?(pairAt(finalR,0).a.id===champ.id?pairAt(finalR,0).b.name:pairAt(finalR,0).a.name):'待定':'待定';
-$('third').textContent=losers['semi-0']&&losers['semi-1']?(winners['bronze-0']?winners['bronze-0'].name:'待定'):'待定';$('fourth').textContent=losers['bronze-0']||'待定';$('third').textContent=$('third').textContent==='待定'&&losers['semi-0']&&losers['semi-1']?'季殿賽待判':'待定';
-if(n>=4&&losers['semi-0']&&losers['semi-1']){let bronze=losers['semi-0'];let bronze2=losers['semi-1'];let bw=winners['bronze-0'];$('third').textContent=bw?bw.name:'待定';$('fourth').textContent=bw?(bw.id===bronze.id?bronze2.name:bronze.name):'待定';}
+const total=rounds.reduce((s,r)=>s+r.matches.length,0)+(n>=4?1:0);$('matches').textContent=total;
+$('bracket').innerHTML='<div class="rounds">'+rounds.map((round,r)=>'<section class="round"><h2>'+round.name+'</h2>'+round.matches.map((_,i)=>{const p=pairAt(r,i),w=winnerAt(r,i),bye=p.a&&!p.b;return '<div class="match"><small>第 '+(i+1)+' 場'+(bye?'・輪空晉級':'')+'</small>'+[p.a,p.b].map((pl,j)=>'<button class="player '+(w&&pl&&w.id===pl.id?'won':'')+'" data-r="'+r+'" data-i="'+i+'" data-side="'+j+'" '+(!pl||bye?'disabled':'')+'>'+(pl?esc(pl.name):'待定')+(w&&pl&&w.id===pl.id?'<em>勝</em>':'')+'</button>').join('')+'</div>';}).join('')+'</section>').join('')+'</div>'+bronzeHtml();
+const finalR=rounds.length-1,finalPair=pairAt(finalR,0),champ=winnerAt(finalR,0);$('champ').textContent=champ?champ.name:'待定';$('runner').textContent=champ&&finalPair.a&&finalPair.b?(finalPair.a.id===champ.id?finalPair.b.name:finalPair.a.name):'待定';
+const a=losers['semi-0'],b=losers['semi-1'],bw=winners['bronze-0'];$('third').textContent=bw?bw.name:'待定';$('fourth').textContent=bw?(bw.id===a.id?b.name:a.name):'待定';
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('bracket').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const r=Number(b.dataset.r),i=Number(b.dataset.i),side=Number(b.dataset.side),p=pairAt(r,i);const chosen=side===0?p.a:p.b;if(!chosen||!p.a||!p.b)return;winners[r+'-'+i]=chosen;for(let rr=r+1;rr<rounds.length;rr++)for(let j=0;j<rounds[rr].matches.length;j++)delete winners[rr+'-'+j];if(r===rounds.length-2){losers['semi-'+i]=side===0?p.b:p.a;delete winners['bronze-0'];delete losers['bronze-0'];}if(r<rounds.length-2){delete losers['semi-0'];delete losers['semi-1'];delete winners['bronze-0'];delete losers['bronze-0'];}if(n>=4&&r===rounds.length-2&&losers['semi-0']&&losers['semi-1']){/* playoff becomes available below */}refresh();});
-function bronzePanel(){if(n<4)return '';const semR=rounds.length-2;if(!losers['semi-0']||!losers['semi-1'])return '<section class="round" style="margin:12px 0"><h2>季殿賽</h2><div class="muted">兩場準決賽完成後，敗方將自動進入季殿賽。</div></section>';const a=losers['semi-0'],b=losers['semi-1'],w=winners['bronze-0'];return '<section class="round" style="margin:12px 0;width:100%;max-width:460px"><h2>季殿賽</h2><div class="match"><small>季軍／殿軍決定戰</small>'+[a,b].map((p,i)=>'<button class="player '+(w&&w.id===p.id?'won':'')+'" data-bronze="'+i+'">'+escapeHtml(p.name)+(w&&w.id===p.id?'<em>季軍</em>':'')+'</button>').join('')+'</div></section>';}
-function refreshAll(){refresh();const old=document.getElementById('bronze');if(old)old.remove();const wrap=document.createElement('div');wrap.id='bronze';wrap.innerHTML=bronzePanel();$('bracket').appendChild(wrap);}
-$('bracket').addEventListener('click',e=>{const b=e.target.closest('button[data-bronze]');if(!b)return;const a=losers['semi-0'],c=losers['semi-1'];if(!a||!c)return;const w=Number(b.dataset.bronze)===0?a:c;winners['bronze-0']=w;losers['bronze-0']=w.id===a.id?c:a;refreshAll();});
-const originalRefresh=refresh;refresh=refreshAll;refreshAll();
-$('reset').onclick=()=>{Object.keys(winners).forEach(k=>delete winners[k]);Object.keys(losers).forEach(k=>delete losers[k]);refreshAll();};
-$('back').onclick=()=>location.href='bracket-roster-admin-test.html';
+$('bracket').addEventListener('click',e=>{
+const bb=e.target.closest('button[data-bronze]');if(bb){const a=losers['semi-0'],b=losers['semi-1'];if(!a||!b)return;const w=Number(bb.dataset.bronze)===0?a:b;winners['bronze-0']=w;losers['bronze-0']=w.id===a.id?b:a;render();return;}
+const btn=e.target.closest('button[data-r]');if(!btn)return;const r=Number(btn.dataset.r),i=Number(btn.dataset.i),side=Number(btn.dataset.side),p=pairAt(r,i),chosen=side===0?p.a:p.b;if(!chosen||!p.a||!p.b)return;
+winners[r+'-'+i]=chosen;for(let rr=r+1;rr<rounds.length;rr++)for(let j=0;j<rounds[rr].matches.length;j++)delete winners[rr+'-'+j];
+const semiR=rounds.length-2;if(r===semiR){losers['semi-'+i]=side===0?p.b:p.a;delete winners['bronze-0'];delete losers['bronze-0'];}
+if(r<semiR){delete losers['semi-0'];delete losers['semi-1'];delete winners['bronze-0'];delete losers['bronze-0'];}
+render();
+});
+$('reset').onclick=()=>{Object.keys(winners).forEach(k=>delete winners[k]);Object.keys(losers).forEach(k=>delete losers[k]);render();};
+$('back').onclick=()=>location.href='bracket-roster-admin-test.html';render();
 }
 </script></body></html>
