@@ -49,7 +49,7 @@ button{border:0;border-radius:10px;padding:11px 14px;font-weight:750;cursor:poin
 <script>
 const names=Array.from({length:128},(_,i)=>'測試選手 '+String(i+1).padStart(3,'0'));
 let players=names.map((name,i)=>({id:i+1,name,active:i<24}));
-const $=id=>document.getElementById(id);\nfor(let n=2;n<=128;n++)$('playerLimit').add(new Option(n+' 人',String(n)));$('playerLimit').value='24';\n$('playerLimit').addEventListener('change',()=>{const n=Number($('playerLimit').value);$('byeInfo').textContent='設定 '+n+' 人：預計首輪輪空 '+(2**Math.ceil(Math.log2(n))-n)+' 人，系統自動安排對戰輪次。';});
+const $=id=>document.getElementById(id);\nfor(let n=2;n<=128;n++)$('playerLimit').add(new Option(n+' 人',String(n)));$('playerLimit').value='24';\n$('playerLimit').addEventListener('change',()=>{const n=Number($('playerLimit').value);players.forEach((p,i)=>p.active=i<n);render();$('byeInfo').textContent='設定 '+n+' 人：預計首輪輪空 '+(2**Math.ceil(Math.log2(n))-n)+' 人，系統自動安排對戰輪次。';});
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function render(){
  $('players').innerHTML=players.map(p=>'<div class="player"><input type="checkbox" data-check="'+p.id+'" '+(p.active?'checked':'')+' aria-label="選擇 '+esc(p.name)+'"><input type="text" data-name="'+p.id+'" value="'+esc(p.name)+'" aria-label="選手暱稱"><button class="remove" data-remove="'+p.id+'" aria-label="移除選手">✕</button></div>').join('');
