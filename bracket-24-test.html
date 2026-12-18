@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080708"><title>WBA野鳥盃｜24人對戰表測試</title>
+<style>
+:root{color-scheme:dark;--bg:#080708;--panel:#171112;--line:#553336;--red:#a91f2c;--gold:#d5b77b;--white:#f8f1ed;--muted:#b7abad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#351014 0,transparent 42%),var(--bg);color:var(--white);font:15px/1.6 system-ui,-apple-system,"Noto Sans TC",sans-serif}
+header{padding:22px 16px 18px;text-align:center;border-bottom:1px solid #43272a;background:#080708d9;position:sticky;top:0;z-index:3;backdrop-filter:blur(10px)}
+.brand{color:var(--gold);font-size:12px;letter-spacing:4px}h1{font-family:serif;font-size:26px;margin:4px 0}.sub{color:var(--muted);font-size:13px}
+main{max-width:1000px;margin:auto;padding:16px}.notice{border:1px solid #704147;background:#1b1113;border-radius:9px;padding:12px 14px;margin:12px 0 18px;font-size:13px;color:#e5d7d2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.stat{background:#171112;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}.stat b{display:block;color:var(--gold);font-size:22px}.stat span{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.toolbar button,.reset{border:1px solid #75434a;background:#281518;color:white;border-radius:7px;padding:9px 12px;font-weight:700}.toolbar button.active{background:var(--red);border-color:#d55a64}
+.round{margin:18px 0}.round h2{font:700 18px serif;color:var(--gold);margin:0 0 10px}.matches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.match{background:linear-gradient(145deg,#1c1516,#100c0d);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:8px;padding:10px;min-width:0}.match-head{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:7px}.player{display:flex;align-items:center;gap:7px;padding:8px;border-radius:5px;background:#0d0a0b;margin:4px 0;min-height:38px}.player button{all:unset;cursor:pointer;flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px}.player button:disabled{cursor:default}.player.selected{outline:1px solid #c99b56;background:#302015}.player.selected button{color:#f4d28d;font-weight:800}.seed{font-size:10px;color:#a99b98;min-width:24px}.bye{color:#9bd3a4;font-size:11px;margin-top:5px}.empty{color:#71686a}.champion{border:1px solid #9a783c;background:linear-gradient(135deg,#2c2112,#15100c);border-radius:10px;text-align:center;padding:20px;margin:20px 0}.champion .cup{font-size:30px}.champion strong{display:block;font-size:22px;color:#f4d28d}.hint{font-size:12px;color:var(--muted);margin:8px 0}
+@media(min-width:760px){.matches{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:390px){h1{font-size:22px}.matches{grid-template-columns:1fr}.stats{gap:5px}.stat b{font-size:19px}}
+</style></head>
+<body>
+<header><div class="brand">WBA · BIRD BEYBLADE ASSOCIATION</div><h1>野鳥盃｜24人單淘汰對戰表</h1><div class="sub">測試專用・虛擬選手・不影響正式賽事</div></header>
+<main>
+<div class="notice">首輪 16 位選手進行 8 場對戰，另外 8 位輪空直接晉級 16 強。點擊勝方即可自動帶入下一輪；此頁資料僅保存在目前瀏覽器畫面，不會寫入會員或報名資料庫。</div>
+<div class="stats"><div class="stat"><b>24</b><span>參賽選手</span></div><div class="stat"><b>8</b><span>首輪輪空</span></div><div class="stat"><b>23</b><span>總對戰場次</span></div></div>
+<div class="toolbar"><button class="active" data-tab="all">完整對戰表</button><button data-tab="first">首輪 24進16</button><button data-tab="later">後續晉級</button><button class="reset" id="reset">重設測試比分</button></div>
+<div id="bracket"></div><div id="champion"></div>
+<p class="hint">操作方式：主辦方／裁判測試時，點選每場獲勝選手。若更改前一輪勝方，後續輪次會自動清除並重新計算。</p>
+</main>
+<script>
+const names=Array.from({length:24},(_,i)=>({id:i+1,name:'測試選手 '+String(i+1).padStart(2,'0')}));
+const bye=names.slice(16);
+const first=Array.from({length:8},(_,i)=>[names[i*2],names[i*2+1]]);
+let winners={};
+const rounds=[{key:'r1',title:'第一輪｜24進16',pairs:first},{key:'r2',title:'第二輪｜16強',count:8},{key:'r3',title:'第三輪｜8強',count:4},{key:'r4',title:'第四輪｜4強',count:2},{key:'r5',title:'冠軍賽',count:1}];
+function getPairs(idx){if(idx===0)return first;if(idx===1)return [...Array.from({length:8},(_,i)=>[winners['r1-'+i]||null,bye[i]] )];const prev=rounds[idx-1];return Array.from({length:rounds[idx].count},(_,i)=>[winners[prev.key+'-'+(i*2)]||null,winners[prev.key+'-'+(i*2+1)]||null]);}
+function pick(key,idx,player){if(!player)return;winners[key+'-'+idx]=player;const ri=rounds.findIndex(r=>r.key===key);for(let j=ri+1;j<rounds.length;j++)for(let k=0;k<rounds[j].count;k++)delete winners[rounds[j].key+'-'+k];render();}
+function card(key,i,pair){const win=winners[key+'-'+i];return '<div class="match"><div class="match-head"><span>第 '+(i+1)+' 場</span><span>'+(win?'已完成':'待比賽')+'</span></div>'+pair.map((p,j)=>'<div class="player '+(win&&p&&win.id===p.id?'selected':'')+'"><span class="seed">'+(p?'#'+p.id:'—')+'</span><button '+(!p?'disabled':'')+' data-pick="'+key+'" data-index="'+i+'" data-side="'+j+'">'+(p?p.name:'等待上一輪勝方')+'</button>'+(win&&p&&win.id===p.id?'<span>✓</span>':'')+'</div>').join('')+'</div>';}
+function render(){const tab=document.querySelector('.toolbar button.active').dataset.tab;const root=document.getElementById('bracket');root.innerHTML=rounds.map((r,idx)=>{if(tab==='first'&&idx!==0)return '';if(tab==='later'&&idx===0)return '';const pairs=getPairs(idx);return '<section class="round"><h2>'+r.title+'</h2>'+(idx===0?'<div class="hint">首輪輪空：'+bye.map(p=>p.name).join('、')+'</div>':'')+'<div class="matches">'+pairs.map((p,i)=>card(r.key,i,p)).join('')+'</div></section>';}).join('');
+root.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{const idx=Number(b.dataset.index),side=Number(b.dataset.side),pair=getPairs(rounds.findIndex(r=>r.key===b.dataset.pick));pick(b.dataset.pick,idx,pair[idx][side]);}));
+const champ=winners['r5-0'];document.getElementById('champion').innerHTML=champ?'<div class="champion"><div class="cup">🏆</div><div>本次測試冠軍</div><strong>'+champ.name+'</strong></div>':'<div class="champion"><div class="cup">🏆</div><div>冠軍尚未產生</div><strong>等待冠軍賽完成</strong></div>';
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render();}));
+document.getElementById('reset').addEventListener('click',()=>{winners={};render();});render();
+</script></body></html>
