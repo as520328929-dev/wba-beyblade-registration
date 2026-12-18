@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WBA 野鳥盃｜對戰名單管理測試</title>
+<style>
+:root{--bg:#100d10;--panel:#1d171b;--panel2:#261d22;--line:#49313a;--gold:#e7bd70;--red:#a52d3a;--muted:#b9aeb2;--green:#76c49a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#3a1720 0,#100d10 48%);color:#f8f1ed;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:22px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:13px}.tag{font-size:11px;border:1px solid #80545a;color:#f1c9a1;padding:5px 9px;border-radius:30px}
+h1{font-size:26px;margin:5px 0}.sub{color:var(--muted);font-size:13px}.panel{background:linear-gradient(145deg,#21191e,#171216);border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 12px 30px #0005}
+label{font-size:12px;color:#d5c5c5;display:block;margin-bottom:7px}select,input{background:#120f12;color:#fff;border:1px solid #65424b;border-radius:9px;padding:11px 12px;font:inherit;width:100%;min-width:0}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.stat{background:#171216;border:1px solid #3e2b32;border-radius:11px;padding:12px}.stat b{display:block;color:var(--gold);font-size:22px}.stat span{font-size:11px;color:var(--muted)}
+button{border:0;border-radius:10px;padding:11px 14px;font-weight:750;cursor:pointer;font:inherit}.primary{background:linear-gradient(135deg,#b63a46,#79202c);color:white}.gold{background:var(--gold);color:#27180d}.ghost{background:#30232a;color:#f3e5e2;border:1px solid #64414b}.danger{background:#422027;color:#ffc5c5;border:1px solid #7c343e}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}.toolbar button{flex:1;min-width:125px}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px}.headrow h2{font-size:17px;margin:0}.hint{font-size:11px;color:var(--muted)}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.player{display:grid;grid-template-columns:22px 1fr 34px;align-items:center;gap:8px;background:#171216;border:1px solid #3c2b32;padding:8px;border-radius:10px}.player input[type=checkbox]{width:17px;height:17px;accent-color:#c18a4d}.player input[type=text]{padding:8px;border-color:#443039}.remove{padding:7px;background:transparent;color:#d58b8b}
+.note{font-size:12px;color:var(--muted);line-height:1.6}.status{color:var(--green);font-size:12px;margin-top:10px;min-height:18px}
+.modal{display:none;background:#090709eF;position:fixed;inset:0;z-index:5;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.dialog{max-width:480px;width:100%;background:#21191e;border:1px solid #81505b;border-radius:16px;padding:20px}.dialog h2{color:var(--gold);margin-top:0}
+@media(max-width:600px){.wrap{padding:17px 12px 36px}h1{font-size:22px}.list{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:19px}.row.stack{flex-direction:column;align-items:stretch}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><div class="brand">WBA · BIRD BEYBLADE ASSOCIATION</div><div class="tag">測試版｜不連接正式資料</div></div>
+<h1>對戰名單管理</h1><div class="sub">主辦方／裁判端　・　建立 24 人單淘汰賽名單</div>
+<section class="panel">
+<div class="row stack"><div><label for="event">選擇賽事場次</label><select id="event"><option>野鳥盃｜測試場次 A</option><option>野鳥盃｜測試場次 B</option><option>自訂測試賽事</option></select></div><div><label for="format">比賽制度</label><select id="format"><option>24 人單淘汰＋季殿賽</option></select></div></div>
+<div class="stats"><div class="stat"><b id="selectedCount">24</b><span>已選參賽選手</span></div><div class="stat"><b id="totalCount">24</b><span>名單總人數</span></div><div class="stat"><b id="emptyCount">0</b><span>尚未填寫暱稱</span></div></div>
+<div class="toolbar"><button class="ghost" id="load">載入測試報名名單</button><button class="ghost" id="all">全選</button><button class="ghost" id="none">全不選</button></div>
+<p class="note">目前「載入測試報名名單」會帶入 24 位虛擬選手，並非正式網站的真實報名資料。可自行修改暱稱、取消勾選或新增選手。</p>
+</section>
+<section class="panel">
+<div class="headrow"><h2>參賽選手名單</h2><span class="hint">勾選＝列入本場對戰</span></div>
+<div class="toolbar"><button class="gold" id="add">＋ 手動新增選手</button><button class="danger" id="clear">清空名單</button></div>
+<div class="list" id="players"></div><div class="status" id="status" aria-live="polite"></div>
+</section>
+<section class="panel">
+<div class="headrow"><h2>產生對戰表前確認</h2><span class="tag">24 人制</span></div>
+<p class="note">24 人賽制會安排 8 位選手首輪輪空，其餘 16 位進行首輪對戰。後續依序進入 16 強、8 強、4 強、季殿賽及冠軍賽。</p>
+<div class="toolbar"><button class="primary" id="generate">確認名單並產生對戰表</button></div>
+<div class="hint">產生前會檢查：選手暱稱不可空白、不可重複，參賽人數需為 24 人。</div>
+</section>
+</main>
+<div class="modal" id="modal"><div class="dialog"><h2>名單確認完成</h2><p id="resultText"></p><p class="note">這是前端展示流程，名單尚未寫入資料庫。對戰表頁面可另行開啟查看。</p><div class="toolbar"><button class="primary" id="openBracket">查看 24 人對戰表</button><button class="ghost" id="close">返回名單</button></div></div></div>
+<script>
+const names=Array.from({length:24},(_,i)=>'測試選手 '+String(i+1).padStart(2,'0'));
+let players=names.map((name,i)=>({id:i+1,name,active:true}));
+const $=id=>document.getElementById(id);
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ $('players').innerHTML=players.map(p=>'<div class="player"><input type="checkbox" data-check="'+p.id+'" '+(p.active?'checked':'')+' aria-label="選擇 '+esc(p.name)+'"><input type="text" data-name="'+p.id+'" value="'+esc(p.name)+'" aria-label="選手暱稱"><button class="remove" data-remove="'+p.id+'" aria-label="移除選手">✕</button></div>').join('');
+ $('selectedCount').textContent=players.filter(p=>p.active).length;
+ $('totalCount').textContent=players.length;
+ $('emptyCount').textContent=players.filter(p=>!p.name.trim()).length;
+}
+$('players').addEventListener('input',e=>{const id=Number(e.target.dataset.name);if(id){players.find(p=>p.id===id).name=e.target.value;counts();}});
+$('players').addEventListener('change',e=>{const id=Number(e.target.dataset.check);if(id){players.find(p=>p.id===id).active=e.target.checked;counts();}});
+$('players').addEventListener('click',e=>{const id=Number(e.target.dataset.remove);if(id){players=players.filter(p=>p.id!==id);render();}});
+function counts(){$('selectedCount').textContent=players.filter(p=>p.active).length;$('totalCount').textContent=players.length;$('emptyCount').textContent=players.filter(p=>!p.name.trim()).length;}
+$('load').onclick=()=>{players=names.map((name,i)=>({id:i+1,name,active:true}));render();$('status').textContent='已載入 24 位虛擬測試選手。';};
+$('all').onclick=()=>{players.forEach(p=>p.active=true);render();};
+$('none').onclick=()=>{players.forEach(p=>p.active=false);render();};
+$('add').onclick=()=>{const id=Math.max(0,...players.map(p=>p.id))+1;players.push({id,name:'',active:true});render();const el=document.querySelector('[data-name="'+id+'"]');if(el)el.focus();};
+$('clear').onclick=()=>{if(confirm('確定清空目前測試名單？')){players=[];render();$('status').textContent='名單已清空（僅此測試頁面）。';}};
+$('generate').onclick=()=>{const chosen=players.filter(p=>p.active);const clean=chosen.map(p=>p.name.trim());if(chosen.length!==24){$('status').textContent='目前選取 '+chosen.length+' 人，24 人賽制必須剛好選取 24 人。';return;}if(clean.some(n=>!n)){$('status').textContent='請先補齊所有參賽選手暱稱。';return;}if(new Set(clean).size!==clean.length){$('status').textContent='發現重複暱稱，請先修改成不重複的名稱。';return;}$('resultText').textContent='已確認 '+chosen.length+' 位選手，賽事：'+$('event').value+'。';$('modal').classList.add('show');};
+$('close').onclick=()=>$('modal').classList.remove('show');
+$('openBracket').onclick=()=>{window.location.href='bracket-24-test.html';};
+render();
+</script></body></html>
