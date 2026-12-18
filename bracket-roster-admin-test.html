@@ -41,7 +41,7 @@ button{border:0;border-radius:10px;padding:11px 14px;font-weight:750;cursor:poin
 <div class="modal" id="modal"><div class="dialog"><h2>名單確認完成</h2><p id="resultText"></p><p class="note">這是前端展示流程，名單僅暫存在此瀏覽器分頁，沒有寫入正式資料庫。</p><div class="toolbar"><button class="primary" id="openBracket">查看對戰表</button><button class="ghost" id="close">返回名單</button></div></div></div>
 <script>
 const names=Array.from({length:128},(_,i)=>'測試選手 '+String(i+1).padStart(3,'0'));
-let players=names.map((name,i)=>({id:i+1,name,active:true}));
+let players=names.map((name,i)=>({id:i+1,name,active:i<24}));
 const $=id=>document.getElementById(id);\nfor(let n=2;n<=128;n++)$('playerLimit').add(new Option(n+' 人',String(n)));$('playerLimit').value='24';\n$('playerLimit').addEventListener('change',()=>{const n=Number($('playerLimit').value);$('byeInfo').textContent='設定 '+n+' 人：預計首輪輪空 '+(2**Math.ceil(Math.log2(n))-n)+' 人，系統自動安排對戰輪次。';});
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function render(){
@@ -54,7 +54,7 @@ $('players').addEventListener('input',e=>{const id=Number(e.target.dataset.name)
 $('players').addEventListener('change',e=>{const id=Number(e.target.dataset.check);if(id){players.find(p=>p.id===id).active=e.target.checked;counts();}});
 $('players').addEventListener('click',e=>{const id=Number(e.target.dataset.remove);if(id){players=players.filter(p=>p.id!==id);render();}});
 function counts(){$('selectedCount').textContent=players.filter(p=>p.active).length;$('totalCount').textContent=players.length;$('emptyCount').textContent=players.filter(p=>!p.name.trim()).length;}
-$('load').onclick=()=>{players=names.map((name,i)=>({id:i+1,name,active:true}));render();$('status').textContent='已載入 128 位虛擬測試選手，可依本場人數勾選。';};
+$('load').onclick=()=>{const target=Number($('playerLimit').value);players=names.map((name,i)=>({id:i+1,name,active:i<target}));render();$('status').textContent='已載入 128 位虛擬測試選手，依目前設定先勾選 '+target+' 位。';};
 $('all').onclick=()=>{players.forEach(p=>p.active=true);render();};
 $('none').onclick=()=>{players.forEach(p=>p.active=false);render();};
 $('add').onclick=()=>{const id=Math.max(0,...players.map(p=>p.id))+1;players.push({id,name:'',active:true});render();const el=document.querySelector('[data-name="'+id+'"]');if(el)el.focus();};
