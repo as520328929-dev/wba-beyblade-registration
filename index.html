@@ -86,7 +86,7 @@ main{max-width:1080px;padding:0 14px 100px}
 </style>
 <nav class="main-tabs legacy-main-tabs" aria-label="主要分頁" style="display:none"><button type="button" class="main-tab active" id="signupTab" aria-selected="true">賽事報名</button><button type="button" class="main-tab" id="pointsTab" aria-selected="false">積分競技（測試中）</button><button type="button" class="main-tab" id="memberTab" aria-selected="false" style="display:none">會員中心</button><button type="button" class="main-tab" id="teamTab" aria-selected="false" style="display:none">戰隊列表</button><button type="button" class="main-tab" id="adminTab" aria-selected="false" style="display:none">主辦後台</button></nav>
 <div id="signupSection" class="tab-panel active">
-<div class="event-list-toolbar"><div class="event-list-title"><span class="calendar-icon">▦</span><h2>賽事列表</h2></div><div class="event-list-switch"><button type="button" class="selected" id="upcomingEventsBtn">即將舉辦</button><button type="button" id="pastEventsBtn">歷史賽事</button></div></div>
+<div class="event-list-toolbar"><div class="event-list-title"><span class="calendar-icon">▦</span><h2>賽事列表</h2></div><div class="event-list-switch"><button type="button" class="selected" id="upcomingEventsBtn">即將舉辦</button><button type="button" id="pastEventsBtn">歷史賽事</button></div></div><div class="event-list-switch event-region-tabs" style="display:flex;gap:10px;justify-content:center;padding:14px 12px;border-bottom:1px solid #38272b"><button type="button" class="selected" id="northEventsBtn" aria-pressed="true">北野鳥盃</button><button type="button" id="southEventsBtn" aria-pressed="false">南野鳥盃</button></div>
 <div id="events"><div class="empty">賽事載入中…</div></div>
 </div>
 <div id="rulesSection" class="tab-panel"><section class="member-card"><h2>🏆 WBA 野鳥盃｜陀螺競技規則</h2><p class="member-muted">WBA Bird Beyblade Association｜公平競技・尊重對手・挑戰自我</p>
@@ -161,7 +161,11 @@ function showEventDetail(id){
  body.innerHTML=poster+'<h2>'+esc(e.name)+'</h2>'+actions+'<section class="event-detail-panel"><h3>賽事資訊</h3>'+row('日期',fmtDate(e.event_date))+(e.report_time?row('報到時間',esc(String(e.report_time).slice(0,5))):'')+(e.start_time?row('開賽時間',esc(String(e.start_time).slice(0,5))):'')+row('地點',esc(e.location)+(e.address?'｜'+esc(e.address):''))+row('報名費','NT$ '+Number(e.fee||0).toLocaleString())+row('買命',e.buy_life_enabled?'本場開放':'本場不開放')+(e.starting_player_count?row('開賽門檻',Number(e.starting_player_count)+' 人'):'')+row('報名人數',confirmed+' 人'+(regularCap!=null?'／'+Number(regularCap)+' 人':''))+(regularFull||waiting>0?row('候補人數',waiting+' 人'+(waitCap!=null?'／'+Number(waitCap)+' 人':'')):'')+'</section>'+(e.notes?'<section class="event-detail-panel"><h3>賽事規範與完整內容</h3><div class="event-notes">'+formatEventNotes(e.notes)+'</div></section>':'');
  d.showModal();
 }
+let selectedEventRegion="北野鳥盃";
 let eventListMode="upcoming";
+function setEventRegion(region){selectedEventRegion=region;$("#northEventsBtn").classList.toggle("selected",region==="北野鳥盃");$("#southEventsBtn").classList.toggle("selected",region==="南野鳥盃");$("#northEventsBtn").setAttribute("aria-pressed",String(region==="北野鳥盃"));$("#southEventsBtn").setAttribute("aria-pressed",String(region==="南野鳥盃"));loadEvents()}
+$("#northEventsBtn").onclick=()=>setEventRegion("北野鳥盃");
+$("#southEventsBtn").onclick=()=>setEventRegion("南野鳥盃");
 function setEventListMode(mode){eventListMode=mode;$("#upcomingEventsBtn").classList.toggle("selected",mode==="upcoming");$("#pastEventsBtn").classList.toggle("selected",mode==="past");loadEvents()}
 $("#upcomingEventsBtn").onclick=()=>setEventListMode("upcoming");
 $("#pastEventsBtn").onclick=()=>setEventListMode("past");
@@ -172,19 +176,19 @@ async function loadEvents(){
  if(error){box.innerHTML='<div class="empty">賽事暫時無法載入，請稍後再試。</div>';return}
  const all=data||[];const {data:capacityRows}=await db.rpc("get_wba_event_capacity_summary");const capacityMap=new Map((capacityRows||[]).map(x=>[x.event_id,x]));all.forEach(e=>{const cap=capacityMap.get(e.id);if(cap){e.confirmed_count=Number(cap.confirmed_count||0);e.waitlist_count=Number(cap.waitlist_count||0);e.regular_capacity=cap.regular_capacity;e.waitlist_capacity=cap.waitlist_capacity;}});const today=new Date();today.setHours(0,0,0,0);const todayIso=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
  currentEvents=all;
- const shown=all.filter(e=>eventListMode==="past"?(e.event_date&&e.event_date<todayIso):((!e.event_date||e.event_date>=todayIso)&&e.published===true&&e.archived_at==null));
+ const shown=all.filter(e=>e.region===selectedEventRegion&&(eventListMode==="past"?(e.event_date&&e.event_date<todayIso):((!e.event_date||e.event_date>=todayIso)&&e.published===true&&e.archived_at==null)));
  if(!shown.length){box.innerHTML=eventListMode==="past"?'<div class="empty">目前沒有歷史賽事。</div>':'<div class="empty">目前沒有即將舉辦的賽事。</div>';return}
  const now=new Date(),tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);
  const key=d=>{const x=new Date(d+"T00:00:00");return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
  const todayKey=key(todayIso),tomorrowKey=key(tomorrow.getFullYear()+"-"+String(tomorrow.getMonth()+1).padStart(2,"0")+"-"+String(tomorrow.getDate()).padStart(2,"0"));
- const regions=["北野鳥盃","南野鳥盃"];
- const regionGroups=new Map(regions.map(r=>[r,shown.filter(e=>e.region===r)]));
- const unassigned=shown.filter(e=>!regions.includes(e.region));
- box.innerHTML=[...regions.map(region=>[region,regionGroups.get(region)]),...(unassigned.length?[["未分類賽事",unassigned]]:[])].filter(([,items])=>items.length).map(([region,items])=>{
+ const items=shown;
+ if(!items.length){box.innerHTML=eventListMode==="past"?`<div class="empty">目前沒有${selectedEventRegion}歷史賽事。</div>`:`<div class="empty">目前沒有${selectedEventRegion}即將舉辦的賽事。</div>`;return}
+ const region=selectedEventRegion;
+ box.innerHTML=(()=>{
    const groups=new Map();items.forEach(e=>{const k=e.event_date||"未定日期";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e)});
    const dates=[...groups.entries()].map(([date,events])=>{const label=date===todayKey?"今天 "+fmtDate(date):date===tomorrowKey?"明天 "+fmtDate(date):fmtDate(date);return `<section class="event-date-group"><h3 class="event-date-heading"><span></span>${label}</h3>${events.map(e=>eventCard(e)).join("")}</section>`}).join("");
-   return `<section class="event-region-group"><h2 class="event-region-heading">${region}</h2>${dates}</section>`;
- }).join("");
+   return `<section class="event-region-group">${dates}</section>`;
+ })();
  }catch(err){console.error("loadEvents failed",err);const box=document.querySelector("#events");if(box)box.innerHTML='<div class="empty">賽事載入失敗，請重新整理頁面或稍後再試。</div>';}
 }
 async function openSignup(id){const e=currentEvents.find(x=>x.id===id);if(!e)return;const nameInput=$("#signupForm").elements.player_name;nameInput.readOnly=false;nameInput.value="";let teamLabel="登入會員後自動帶入";if(activeMember){const {data:profile,error}=await db.from("player_profiles").select("nickname").eq("user_id",activeMember.id).maybeSingle();if(error||!profile){alert("請先到會員中心設定會員暱稱，再使用會員帳號報名。");await showMemberDashboard(activeMember);return}nameInput.value=profile.nickname;nameInput.readOnly=true;const {data:membership}=await db.from("wba_team_members").select("wba_teams(name)").eq("user_id",activeMember.id).eq("status","active").maybeSingle();teamLabel=membership?.wba_teams?.name||"未加入"}$("#signupTitle").textContent=e.name;const buyLifeBox=$("#buyLifeSignupChoice");buyLifeBox.style.display=e.buy_life_enabled?"block":"none";$("#signupForm").querySelectorAll("input[name=buy_life_reservation]").forEach(input=>{input.required=!!e.buy_life_enabled;input.checked=false});$("#signupInfo").textContent=fmtDate(e.event_date)+"｜"+e.location+"｜報名費 NT$ "+e.fee+"｜戰隊："+teamLabel;$("#signupForm").elements.event_id.value=id;$("#signupMsg").textContent="";$("#signupDialog").showModal()}
