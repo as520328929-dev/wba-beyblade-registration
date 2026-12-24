@@ -535,13 +535,7 @@ $("#recoveryForm").onsubmit=async ev=>{
   setTimeout(()=>{$("#recoveryDialog").close();history.replaceState(null,"",location.pathname)},1600);
 };
 
-db.auth.getSession().then(async({data,error})=>{
-  if(error||!data.session)return;
-  const {data:admin}=await db.from("admins").select("user_id").eq("user_id",data.session.user.id).maybeSingle();
-  if(admin){await activateAdminSession();return}
-  await showMemberDashboard(data.session.user);
-}).catch(error=>console.error("Session restore failed",error));
-document.querySelectorAll("[data-wba-nav]").forEach(btn=>{if(btn.dataset.wbaNav==="schedule")btn.addEventListener("click",()=>{switchMainTab("schedule");if(window.wbaIsOrganizer){$("#organizerScheduleTools").style.display="block";populateOrganizerScheduleEvents();}})});loadEvents();loadMemberTop24();
+db.auth.getSession().then(async({data,error})=>{if(error){console.error("Session restore failed",error);return}if(data.session){const {data:a,error:adminError}=await db.from("admins").select("user_id").eq("user_id",data.session.user.id).maybeSingle();if(!adminError&&a){window.wbaIsOrganizer=true;$("#organizerScheduleTools").style.display="block";$("#adminTab").style.display="block";$("#adminPanel").classList.remove("hidden");switchMainTab("admin");$("#adminNotificationPanel").style.display="block";$("#adminNotificationPanel").style.visibility="visible";loadAdminEvents();loadAdminNotifications();subscribeAdminNotifications();loadAdminMemberTools();loadJudgeAccounts()}else{const {data:jdata,error:jerror}=await db.functions.invoke("manage-wba-judges",{body:{action:"judge_schedule"}});if(!jerror&&!jdata?.error&&jdata?.judge_name){showJudgeWorkspace(jdata)}else{await showMemberDashboard(data.session.user)}}}}).catch(error=>console.error("Session restore failed",error));loadEvents();loadMemberTop24();
 
 </script>
 
