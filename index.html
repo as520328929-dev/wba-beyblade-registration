@@ -180,10 +180,7 @@ document.addEventListener("click",function(ev){
 <section id="memberScheduleSection" class="tab-panel member-card">
  <h2>🏆 賽事賽程</h2>
  <p class="member-muted">選手專用｜僅供查看，不提供裁判操作。</p>
- <div class="event-list-switch" style="display:flex;gap:8px;margin:14px 0">
-  <button type="button" class="selected" id="memberLiveScheduleBtn" aria-pressed="true">即時賽程</button>
-  <button type="button" id="memberHistoryScheduleBtn" aria-pressed="false">歷史賽程</button>
- </div>
+ <div style="margin:14px 0;padding:9px 12px;border:1px solid #604347;border-radius:8px;color:#d5b77b">會員唯讀｜即時賽程</div>
  <div id="memberScheduleList" class="member-muted" aria-live="polite">賽程資料讀取權限尚未開通，請稍後再試。</div>
 </section>
 <section id="adminPanel" class="panel hidden tab-panel"><div class="event-head"><h2>主辦方管理後台</h2><button class="secondary" id="logout">登出</button></div><p id="adminMsg" class="muted">已登入管理員</p>
@@ -231,19 +228,13 @@ $("#pointsTab").onclick=()=>switchMainTab("points");
 $("#teamTab").onclick=()=>{switchMainTab("team");$("#teamCreatePanel").style.display=activeMember?"":"none";$("#memberTeamInfo").style.display=activeMember?"":"none";$("#captainTeamManagement").style.display=activeMember?"":"none";loadWbaTeamDirectory(true)};
 $("#adminTab").onclick=()=>switchMainTab("admin");
 
-document.addEventListener("click",event=>{const btn=event.target.closest("[data-wba-nav]");if(!btn)return;const tab=btn.dataset.wbaNav;document.querySelectorAll("[data-wba-nav]").forEach(x=>x.classList.toggle("active",x===btn));if(tab==="signup")switchMainTab("signup");else if(tab==="schedule"){if(!activeMember){$("#memberOpen").click();return}switchMainTab("schedule");loadMemberScheduleView("live")}else if(tab==="points")switchMainTab("points");else if(tab==="rank")switchMainTab("rules");else if(tab==="team"){switchMainTab("team");$("#teamCreatePanel").style.display=activeMember?"":"none";$("#memberTeamInfo").style.display=activeMember?"":"none";$("#captainTeamManagement").style.display=activeMember?"":"none";$("#joinTeamMsg").textContent="";loadWbaTeamDirectory(activeMember?!!document.querySelector("#memberTeamInfo")?.textContent?.includes("目前戰隊"):true)}else if(tab==="member"){if(activeMember){switchMainTab("member");showMemberDashboard(activeMember)}else $("#memberOpen").click()}});
-async function loadMemberScheduleView(mode="live"){
+document.addEventListener("click",event=>{const btn=event.target.closest("[data-wba-nav]");if(!btn)return;const tab=btn.dataset.wbaNav;document.querySelectorAll("[data-wba-nav]").forEach(x=>x.classList.toggle("active",x===btn));if(tab==="signup")switchMainTab("signup");else if(tab==="schedule"){if(window.wbaIsOrganizer){switchMainTab("admin");const scheduleTab=document.querySelector('[data-admin-tab="schedule"]');if(scheduleTab)scheduleTab.click();return}if(!activeMember){$("#memberOpen").click();return}switchMainTab("schedule");loadMemberScheduleView("live")}else if(tab==="points")switchMainTab("points");else if(tab==="rank")switchMainTab("rules");else if(tab==="team"){switchMainTab("team");$("#teamCreatePanel").style.display=activeMember?"":"none";$("#memberTeamInfo").style.display=activeMember?"":"none";$("#captainTeamManagement").style.display=activeMember?"":"none";$("#joinTeamMsg").textContent="";loadWbaTeamDirectory(activeMember?!!document.querySelector("#memberTeamInfo")?.textContent?.includes("目前戰隊"):true)}else if(tab==="member"){if(activeMember){switchMainTab("member");showMemberDashboard(activeMember)}else $("#memberOpen").click()}});
+async function loadMemberScheduleView(){
  const box=$("#memberScheduleList");if(!box)return;
- box.textContent="正在載入"+(mode==="history"?"歷史":"即時")+"賽程…";
- $("#memberLiveScheduleBtn").classList.toggle("selected",mode==="live");
- $("#memberHistoryScheduleBtn").classList.toggle("selected",mode==="history");
- $("#memberLiveScheduleBtn").setAttribute("aria-pressed",String(mode==="live"));
- $("#memberHistoryScheduleBtn").setAttribute("aria-pressed",String(mode==="history"));
- // Member-safe read API is not yet available. Do not query protected judge data from the browser.
- box.innerHTML='<p class="member-muted">會員唯讀賽程資料通道尚未開通。為避免選手取得裁判端權限或私密資料，目前不會直接讀取裁判資料。</p>';
+ box.textContent="正在載入即時賽程…";
+ // Member-safe read API is not yet available. Never expose judge actions or protected data.
+ box.innerHTML='<p class="member-muted">即時賽程資料讀取權限尚未開通；目前不會讀取裁判端資料，也不會提供任何修改或晉級操作。</p>';
 }
-$("#memberLiveScheduleBtn").onclick=()=>loadMemberScheduleView("live");
-$("#memberHistoryScheduleBtn").onclick=()=>loadMemberScheduleView("history");
 
 async function loadMemberTop24(){const box=$("#memberTop24");if(!box)return;const countdown=$("#seasonCountdown");if(countdown){const {data:season,error:seasonError}=await db.from("seasons").select("ends_at").eq("status","active").maybeSingle();if(seasonError||!season){countdown.textContent="本季倒數日：尚未開啟賽季"}else{const remaining=Math.max(0,Math.ceil((new Date(season.ends_at).getTime()-Date.now())/86400000));countdown.textContent=remaining>0?"本季倒數日："+remaining+" 天":"本季已結束，等待下季開啟"}}const {data,error}=await db.from("member_top24").select("rank,nickname,points,team").order("rank",{ascending:true});if(error){box.textContent="排行榜目前尚未開放。";return}box.innerHTML=(data||[]).length?'<div class="member-record" style="display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) 68px;gap:7px;font-weight:700;color:#d5b77b"><span>名次</span><span>名字</span><span>戰隊</span><span style="text-align:right">積分</span></div>' +(data||[]).map(row=>'<div class="member-record" style="display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) 68px;gap:7px;align-items:center"><b>#'+Number(row.rank)+'</b><span>'+esc(row.nickname)+'</span><span>'+esc(row.team||"未加入")+'</span><span style="text-align:right;color:#d5b77b">'+Number(row.points)+' 分</span></div>').join(""):'本季尚無積分紀錄。'}
 
