@@ -333,14 +333,14 @@ $("#bracketRosterAll").onclick=()=>{bracketRosterRows.forEach(p=>p.active=true);
 $("#bracketRosterNone").onclick=()=>{bracketRosterRows.forEach(p=>p.active=false);renderBracketRoster();};
 $("#bracketRosterAdd").onclick=()=>{bracketRosterRows.push({id:bracketRosterNextId++,name:"",active:true});renderBracketRoster();};
 $("#bracketPlayerLimit").onchange=()=>{const target=Number(bracketLimit.value),active=bracketRosterRows.filter(p=>p.active);if(active.length>target){let excess=active.length-target;for(let i=bracketRosterRows.length-1;i>=0&&excess>0;i--)if(bracketRosterRows[i].active){bracketRosterRows[i].active=false;excess--;}}else if(active.length<target){let need=target-active.length;for(const p of bracketRosterRows){if(!p.active&&need>0){p.active=true;need--;}}}renderBracketRoster();};
-$("#bracketRosterGenerate").onclick=()=>{
+$("#bracketRosterGenerate").onclick=async()=>{
  const selected=bracketRosterRows.filter(p=>p.active),target=Number(bracketLimit.value),names=selected.map(p=>p.name.trim());
  if(selected.length!==target){$("#bracketRosterStatus").textContent="目前勾選 "+selected.length+" 人，請調整至設定的 "+target+" 人。";return}
  if(names.some(x=>!x)){$("#bracketRosterStatus").textContent="有選手暱稱空白，請補齊後再建立。";return}
  if(new Set(names.map(x=>x.toLocaleLowerCase())).size!==names.length){$("#bracketRosterStatus").textContent="選手暱稱重複，請先確認名單。";return}
  try{sessionStorage.setItem("wba_test_roster",JSON.stringify({event_id:bracketRosterEventId,event:$("#bracketRosterTitle").textContent.replace("｜建立對戰名單",""),players:names}));}
  catch(e){$("#bracketRosterStatus").textContent="瀏覽器暫存失敗，請重新嘗試。";return}
- location.href="bracket-dynamic-test.html";
+ const saved=await db.functions.invoke("manage-wba-judges",{body:{action:"save_bracket",event_id:bracketRosterEventId,event_name:$("#bracketRosterTitle").textContent.replace("｜建立對戰名單",""),bracket_data:{players:names}}});if(saved.error||saved.data?.error){$("#bracketRosterStatus").textContent="對戰表儲存失敗："+(saved.data?.error||saved.error?.message||"請重試");return}location.href="bracket-dynamic-test.html?bracket_id="+encodeURIComponent(saved.data.bracket_id);
 };
 
 let adminSignupEventId=null;
