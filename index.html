@@ -298,9 +298,9 @@ function refreshLocalBracket(){
   html+='<details class="member-card" '+(expanded?'open':'')+' style="margin:12px 0;padding:0;overflow:hidden"><summary style="cursor:pointer;list-style:none;padding:14px 16px;color:#e7bd75;font-weight:800;border-bottom:1px solid #604347">› 第 '+(r+1)+' 輪・'+total+' 場・已完成 '+completed+' 場 <span style="float:right;color:#cda66a;font-size:12px">點此展開</span></summary><div style="padding:12px 14px">';
   round.matches.forEach((m,i)=>{
    if(!m.a&&!m.b)return;
-   html+='<article style="position:relative;padding:12px 104px 14px 4px;border-bottom:1px solid #49343a;min-height:92px"><div style="display:inline-block;border:1px solid #75583c;border-radius:20px;padding:3px 9px;color:#d6b77e;font-size:12px;margin-bottom:8px">第 '+(r+1)+' 輪・第 '+(i+1)+' 場</div><div style="font-size:15px;color:#f1e7dc;line-height:1.7">'+safe(m.a)+' vs '+safe(m.b)+'</div><div style="font-size:12px;color:#bcaeaa;margin-top:3px">勝者：<b style="color:#e8c27e">'+(m.winner?safe(m.winner):"尚未判定")+'</b></div>';
-   if(isJudge&&m.a&&m.b)html+='<div style="position:absolute;right:0;top:22px;display:flex;flex-direction:column;gap:6px"><button type="button" class="secondary" data-local-round="'+r+'" data-local-match="'+i+'" data-local-side="0" style="padding:6px 9px;font-size:12px">↑ 最上方</button><button type="button" class="secondary" data-local-round="'+r+'" data-local-match="'+i+'" data-local-side="1" style="padding:6px 9px;font-size:12px">↓ 最下方</button></div>';
-   html+='</article>';
+   html+='<article style="padding:12px 4px 14px;border-bottom:1px solid #49343a"><div style="display:inline-block;border:1px solid #75583c;border-radius:20px;padding:3px 9px;color:#d6b77e;font-size:12px;margin-bottom:8px">第 '+(r+1)+' 輪・第 '+(i+1)+' 場</div><div style="display:flex;flex-direction:column;gap:7px">';
+   [m.a,m.b].forEach((player,side)=>{html+='<button type="button" '+(isJudge&&player?'data-local-round="'+r+'" data-local-match="'+i+'" data-local-side="'+side+'"':'disabled')+' style="width:100%;text-align:left;padding:12px 14px;border-radius:9px;border:1px solid '+(m.winner===player?'#d5b77b':'#604347')+';background:'+(m.winner===player?'#49351e':'#171112')+';color:'+(m.winner===player?'#f2ce85':'#f1e7dc')+';font-size:15px">'+safe(player)+(m.winner===player?'　✓ 勝者':'')+'</button>'});
+   html+='</div><div style="font-size:12px;color:#bcaeaa;margin-top:6px">勝者：<b style="color:#e8c27e">'+(m.winner?safe(m.winner):"尚未判定")+'</b></div></article>';
   });
   html+='</div></details>';
  });
