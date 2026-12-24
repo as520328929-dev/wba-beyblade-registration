@@ -123,9 +123,29 @@ main{max-width:1080px;padding:0 14px 100px}
   body { padding-bottom:calc(86px + env(safe-area-inset-bottom)) !important; }
 }
 </style>
+<style id="wba-admin-login-click-fix">
+.top{position:sticky!important;z-index:10050!important;isolation:isolate}
+.top .member-head,.top #adminOpen{position:relative!important;z-index:10051!important;pointer-events:auto!important;touch-action:manipulation!important}
+.top #adminOpen{cursor:pointer!important;-webkit-tap-highlight-color:rgba(255,255,255,.18)}
+</style>
 </head>
 <body>
 <header class="top"><div class="brand">WBA 野鳥盃</div><div class="member-head"><button class="member-open" id="memberOpen">會員登入／註冊</button><button class="admin-link" id="adminOpen">主辦方登入</button><button class="judge-open" id="judgeOpen">裁判登入</button></div></header>
+<script>
+document.addEventListener("click",function(ev){
+ const target=ev.target&&ev.target.closest?ev.target.closest("#adminOpen"):null;
+ if(!target)return;
+ ev.preventDefault();
+ const dialog=document.getElementById("loginDialog");
+ const form=document.getElementById("loginForm");
+ if(!dialog||!form){alert("主辦方登入視窗載入失敗，請重新整理頁面。");return}
+ if(window.wbaIsOrganizer){const adminTab=document.getElementById("adminTab");if(adminTab)adminTab.click();return}
+ const title=document.getElementById("loginTitle");if(title)title.textContent="主辦方登入";
+ const label=document.getElementById("loginIdLabel");if(label)label.textContent="管理員 Email";
+ form.dataset.loginMode="admin";
+ if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal()}else{dialog.setAttribute("open","")}
+ },true);
+</script>
 <section class="hero"><img src="2887A5D7-FFE9-4B15-962E-F170C55F7D13.png" alt="WBA 野鳥盃主視覺"></section>
 <main>
 <style>
