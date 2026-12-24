@@ -290,26 +290,34 @@ function refreshLocalBracket(){
  const rounds=data.rounds||[];
  for(let r=1;r<rounds.length;r++)rounds[r].matches.forEach((m,i)=>{m.a=rounds[r-1].matches[i*2]?.winner||null;m.b=rounds[r-1].matches[i*2+1]?.winner||null;if(m.winner&&m.winner!==m.a&&m.winner!==m.b)m.winner=null});
  const isJudge=!!window.wbaIsJudge||!!window.wbaIsOrganizer;
- const escName=x=>esc(x||"等待晉級");
- let html='<div class="event-head"><h3>'+esc(data.event_name)+'</h3><span class="pill">單頁測試賽程</span></div><p class="member-muted">'+data.players.length+' 位選手｜'+(isJudge?"裁判可點選勝方設定晉級":"即時賽程")+'</p>';
- rounds.forEach((round,r)=>{html+='<section class="member-card"><h3 style="color:#d5b77b">'+round.name+'</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">';round.matches.forEach((m,i)=>{if(r===0&&!m.b)return;html+='<div class="member-card" style="margin:0;padding:9px"><small class="muted">第 '+(i+1)+' 場｜'+(m.winner?'已判勝負':'待比賽')+'</small>'+[m.a,m.b].map((p,side)=>'<button type="button" class="player '+(m.winner&&p===m.winner?'won':'')+'" style="width:100%;margin-top:7px;background:'+(m.winner&&p===m.winner?'#49351e':'#171112')+';border:1px solid '+(m.winner&&p===m.winner?'#d5b77b':'#604347')+'" '+(!p||!isJudge?'disabled':'')+' data-local-round="'+r+'" data-local-match="'+i+'" data-local-side="'+side+'">'+escName(p)+(m.winner===p?'　勝':'')+'</button>').join("")+'</div>'});html+='</div></section>'});
+ const safe=x=>esc(x||"等待晉級");
+ let html='<div class="event-head"><h3>公開賽程與結果</h3><span class="pill">'+esc(data.event_name)+'</span></div>';
+ rounds.forEach((round,r)=>{
+  const completed=round.matches.filter(m=>m.winner).length,total=round.matches.length;
+  const expanded=r===rounds.findIndex(x=>x.matches.some(m=>!m.winner&&m.a&&m.b));
+  html+='<details class="member-card" '+(expanded?'open':'')+' style="margin:12px 0;padding:0;overflow:hidden"><summary style="cursor:pointer;list-style:none;padding:14px 16px;color:#e7bd75;font-weight:800;border-bottom:1px solid #604347">› 第 '+(r+1)+' 輪・'+total+' 場・已完成 '+completed+' 場 <span style="float:right;color:#cda66a;font-size:12px">點此展開</span></summary><div style="padding:12px 14px">';
+  round.matches.forEach((m,i)=>{
+   if(!m.a&&!m.b)return;
+   html+='<article style="position:relative;padding:12px 104px 14px 4px;border-bottom:1px solid #49343a;min-height:92px"><div style="display:inline-block;border:1px solid #75583c;border-radius:20px;padding:3px 9px;color:#d6b77e;font-size:12px;margin-bottom:8px">第 '+(r+1)+' 輪・第 '+(i+1)+' 場</div><div style="font-size:15px;color:#f1e7dc;line-height:1.7">'+safe(m.a)+' vs '+safe(m.b)+'</div><div style="font-size:12px;color:#bcaeaa;margin-top:3px">勝者：<b style="color:#e8c27e">'+(m.winner?safe(m.winner):"尚未判定")+'</b></div>';
+   if(isJudge&&m.a&&m.b)html+='<div style="position:absolute;right:0;top:22px;display:flex;flex-direction:column;gap:6px"><button type="button" class="secondary" data-local-round="'+r+'" data-local-match="'+i+'" data-local-side="0" style="padding:6px 9px;font-size:12px">↑ 最上方</button><button type="button" class="secondary" data-local-round="'+r+'" data-local-match="'+i+'" data-local-side="1" style="padding:6px 9px;font-size:12px">↓ 最下方</button></div>';
+   html+='</article>';
+  });
+  html+='</div></details>';
+ });
  const final=rounds[rounds.length-1]?.matches[0];
- html+='<section class="member-card"><h3 style="color:#d5b77b">🏆 冠軍</h3><b>'+(final?.winner?esc(final.winner):"待定")+'</b></section>';
- // 季殿賽：取冠軍賽前一輪兩場準決賽的落敗者進行季軍／殿軍對戰。
- const semifinalRound=rounds.length>=2?rounds[rounds.length-2]:null;
- const semiMatches=semifinalRound?.matches||[];
- const bronzeEligible=!!data.settings?.bronze_match&&semiMatches.length===2&&semiMatches.every(m=>m.a&&m.b&&m.winner);
+ html+='<section class="member-card"><h3 style="color:#d5b77b">🏆 冠軍</h3><b>'+(final?.winner?safe(final.winner):"待定")+'</b></section>';
  if(data.settings?.bronze_match){
-   const bronzeA=bronzeEligible?semiMatches[0].winner===semiMatches[0].a?semiMatches[0].b:semiMatches[0].a:null;
-   const bronzeB=bronzeEligible?semiMatches[1].winner===semiMatches[1].a?semiMatches[1].b:semiMatches[1].a:null;
-   const bronzeWinner=data.bronze_winner||null;
-   html+='<section class="member-card" style="border:1px solid #d5b77b"><h3 style="color:#d5b77b">🥉 季軍／殿軍賽</h3><p class="muted">'+(bronzeEligible?"準決賽落敗的兩位選手對戰":"等待兩場準決賽完成")+'</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+[bronzeA,bronzeB].map((p,side)=>'<button type="button" class="player" style="width:100%;background:'+(bronzeWinner===p&&p?'#49351e':'#171112')+';border:1px solid '+(bronzeWinner===p&&p?'#d5b77b':'#604347')+'" '+(!p||!isJudge||!bronzeEligible?'disabled':'')+' data-local-bronze-side="'+side+'">'+esc(p||"等待晉級")+(bronzeWinner===p&&p?'　季軍':'')+'</button>').join("")+'</div><p class="muted">季軍：'+(bronzeWinner?esc(bronzeWinner):"待定")+'｜殿軍：'+(bronzeWinner?(bronzeWinner===bronzeA?esc(bronzeB):esc(bronzeA)):"待定")+'</p></section>';
+  const semi=rounds.length>=2?rounds[rounds.length-2]?.matches||[]:[];
+  const ready=semi.length===2&&semi.every(m=>m.a&&m.b&&m.winner);
+  const a=ready?(semi[0].winner===semi[0].a?semi[0].b:semi[0].a):null;
+  const b=ready?(semi[1].winner===semi[1].a?semi[1].b:semi[1].a):null;
+  html+='<section class="member-card"><h3 style="color:#d5b77b">🥉 季軍／殿軍賽</h3><p class="muted">'+(ready?a+' vs '+b:"等待兩場準決賽完成")+'</p><p class="muted">勝者：'+(data.bronze_winner?safe(data.bronze_winner):"尚未判定")+'</p>';
+  if(isJudge&&ready)html+='<div style="display:flex;gap:8px"><button type="button" class="secondary" data-local-bronze-side="0">↑ '+safe(a)+'</button><button type="button" class="secondary" data-local-bronze-side="1">↓ '+safe(b)+'</button></div>';
+  html+='</section>';
  }
- if(isJudge)html+='<button type="button" class="secondary" id="localBracketReset">重設本場晉級結果</button>';
  box.innerHTML=html;
- box.querySelectorAll("[data-local-round]").forEach(btn=>btn.onclick=()=>{const rr=+btn.dataset.localRound,ii=+btn.dataset.localMatch,side=+btn.dataset.localSide,m=data.rounds[rr].matches[ii],winner=side===0?m.a:m.b;if(!winner||!m.a||!m.b)return;m.winner=winner;for(let r=rr+1;r<data.rounds.length;r++)data.rounds[r].matches.forEach(x=>x.winner=null);saveLocalBracket(data);refreshLocalBracket()});
- box.querySelectorAll("[data-local-bronze-side]").forEach(btn=>btn.onclick=()=>{const r=data.rounds.length-2,semi=data.rounds[r].matches,side=+btn.dataset.localBronzeSide,m=semi[side],loser=m.winner===m.a?m.b:m.a;if(!loser)return;data.bronze_winner=loser;saveLocalBracket(data);refreshLocalBracket()});
- const reset=$("#localBracketReset");if(reset)reset.onclick=()=>{data.rounds.forEach((r,i)=>r.matches.forEach(m=>{m.winner=i===0&&!m.b?m.a:null}));data.bronze_winner=null;saveLocalBracket(data);refreshLocalBracket()};
+ box.querySelectorAll("[data-local-round]").forEach(btn=>btn.onclick=()=>{const rr=+btn.dataset.localRound,ii=+btn.dataset.localMatch,side=+btn.dataset.localSide,m=data.rounds[rr].matches[ii],winner=side===0?m.a:m.b;if(!winner||!m.a||!m.b)return;m.winner=winner;for(let r=rr+1;r<data.rounds.length;r++)data.rounds[r].matches.forEach(x=>x.winner=null);data.bronze_winner=null;saveLocalBracket(data);refreshLocalBracket()});
+ box.querySelectorAll("[data-local-bronze-side]").forEach(btn=>btn.onclick=()=>{const semi=data.rounds[data.rounds.length-2].matches,side=+btn.dataset.localBronzeSide,m=semi[side],loser=m.winner===m.a?m.b:m.a;if(!loser)return;data.bronze_winner=loser;saveLocalBracket(data);refreshLocalBracket()});
 }
 $("#scheduleGenerate").onclick=async()=>{
  const selectedEvent=$("#scheduleEventSelect").value,isCustom=selectedEvent==="__custom__",customName=$("#scheduleCustomEventName").value.trim(),eventId=isCustom?null:selectedEvent,eventName=isCustom?customName:((currentEvents||[]).find(x=>x.id===eventId)?.name||""),format=$("#scheduleFormatSelect").value,names=$("#schedulePlayerNames").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
